@@ -12,11 +12,9 @@
 
 | 设备 | 获取方式 | 使用方法 |
 |---|---|---|
-| Windows 电脑 | 本仓库 **Releases** 中的 `QuizApp-Windows-1.0.0.exe` | 下载后双击即运行，单文件便携版，无需安装 |
-| Android 手机 | 本仓库 **Releases** 中的 `QuizApp-Android-1.0.0.apk` | 下载后点开安装（需允许「安装未知来源应用」） |
-| 网页版 | 本项目的 GitHub Pages 在线链接 | 浏览器直接打开即可使用，无需下载、无需安装 |
-
-> 首次发布后，把 GitHub Pages 地址和 Releases 地址填到本节，访客打开仓库首页就能直接找到三个入口。
+| Windows 电脑 | [下载 exe](https://github.com/2807241691/JinZhongXinXiTiKu/releases/download/v1.0.0/ShuaTiLianXi-Windows-1.0.0.exe) | 下载后双击即运行，单文件便携版，无需安装 |
+| Android 手机 | [下载 apk](https://github.com/2807241691/JinZhongXinXiTiKu/releases/download/v1.0.0/ShuaTiLianXi-Android-1.0.0.apk) | 下载后点开安装（需允许「安装未知来源应用」） |
+| 网页版 | [在线使用](https://2807241691.github.io/JinZhongXinXiTiKu/) | 浏览器直接打开即可使用，无需下载、无需安装 |
 
 ## 主要功能
 
