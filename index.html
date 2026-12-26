@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef3f9">
+<title>刷题练习</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg class="svg-sprite" aria-hidden="true">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></symbol>
+  <symbol id="i-book-mark" viewBox="0 0 24 24"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M8 4v9l3-2 3 2V4"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v14"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-star-fill" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></symbol>
+  <symbol id="i-plus-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-pencil-square" viewBox="0 0 24 24"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7"/><path d="M16 3l5 5-9 9-5 1 1-5z"/></symbol>
+  <symbol id="i-library" viewBox="0 0 24 24"><path d="M4 4h4v16H4zM10 4h4v16h-4zM17 5l3 1-2 14-3-1z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9zM19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-5 4 4 3-3 4 4"/></symbol>
+  <symbol id="i-api" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4M7 13h10M7 17h6M16 8l2 2-2 2"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></symbol>
+</svg>
+
+<div id="app">
+  <header class="topbar">
+    <button class="icon-btn" id="navBack" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-left"/></svg> 返回</button>
+    <div class="brand" id="brandTitle"><span class="brand-mark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"/></svg></span><span id="brandText">刷题练习</span></div>
+    <span class="spacer"></span>
+    <span class="chip" id="wrongBadge" hidden><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-mark"/></svg> 错题 0</span>
+    <button class="icon-btn" id="fxBtn" title="开关音效与微震动" aria-label="开关音效与微震动" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-volume"/></svg></button>
+    <button class="theme-toggle" id="themeBtn" title="切换亮 / 暗主题" aria-label="切换主题">
+      <span class="theme-track">
+        <svg class="ico sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="ico moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
+      </span>
+    </button>
+  </header>
+
+  <!-- 首页 -->
+  <section id="homeView" class="view page">
+    <div class="hero-banner glass">
+      <div class="hero-copy">
+        <span class="hero-eyebrow"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkle"/></svg> 学习工作台</span>
+        <h1 id="heroTitle">把刷题变成肌肉记忆</h1>
+        <p id="heroSub">多题库随时开练 · 错题自动收录 · 亮暗双主题适配</p>
+      </div>
+      <button class="btn primary hero-cta" id="heroCtaBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg> 开始练习</button>
+    </div>
+
+    <div class="stats-head">
+      <h2 class="section-title"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg> 学习统计</h2>
+      <div class="stats-head-actions"><div class="seg" id="statScope"></div><button class="btn small" id="openReportBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg> 收起章节报告</button></div>
+    </div>
+    <div class="stats" id="homeStats"></div>
+    <div class="panel stat-detail" id="statDetail"></div>
+    <div id="homeReport"></div>
+
+    <h2 class="section-title">快捷入口</h2>
+    <div class="action-grid" id="actionGrid">
+      <button class="action" id="quickPracticeBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg></span><span class="action-copy"><b>开始练习</b><small>选题 · 交卷看解析</small></span></button>
+      <button class="action" id="quickExamBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg></span><span class="action-copy"><b>模拟考试</b><small>限时 · 到点自动交卷</small></span></button>
+      <button class="action" id="quickWrongBookBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-mark"/></svg></span><span class="action-copy"><b>错题本</b><small>按题库分类管理</small></span></button>
+      <button class="action" id="quickRedoBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg></span><span class="action-copy"><b>重做错题</b><small>仅错题逐题重做</small></span></button>
+      <button class="action" id="quickReciteBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"/></svg></span><span class="action-copy"><b>背题模式</b><small>逐题看答案与解析</small></span></button>
+      <button class="action" id="quickFavBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></span><span class="action-copy"><b>收藏夹</b><small>按题库集中复习</small></span></button>
+    </div>
+
+    <div class="search-row"><input id="searchInput" type="search" placeholder="搜索题干或选项关键词，快速查题…" autocomplete="off"><button class="btn" id="searchClearBtn" hidden><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg> 清除</button></div>
+    <div id="searchResult" hidden></div>
+
+    <h2 class="section-title">选择题库</h2>
+    <div class="subject-grid" id="subjectGrid"></div>
+    <button class="add-bank-bar" id="addBankBar"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus-circle"/></svg></span><span class="bar-copy"><b>添加 / 导入题库</b><small>文字、JSON 或图片识别入库，支持导出文件夹备份</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    <div id="recentBox"></div>
+    <div id="recentExamBox"></div>
+  </section>
+
+  <!-- 题库章节页 -->
+  <section id="chapterView" class="view page" hidden>
+    <div class="hero-banner glass" id="chapterHero"></div>
+    <div class="toolbar" id="chapterActions"></div>
+    <h2 class="section-title"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg> 章节模块</h2>
+    <div class="chapter-grid" id="chapterGrid"></div>
+    <div id="chapterRecent"></div>
+  </section>
+
+  <!-- 练习配置 -->
+  <section id="setupView" class="view page" hidden>
+    <div class="setup-shell">
+      <div class="panel setup-panel">
+        <div class="setup-head">
+          <span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg></span>
+          <div><h2 id="setupTitle">开始练习</h2><p class="muted" id="setupDesc">自由练习答完最后一题自动结算；模拟考试倒计时到或全答完自动交卷。</p></div>
+        </div>
+        <div class="setup-grid">
+          <div class="setup-col">
+            <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg> 练习模式</label><div class="seg" id="setupMode"></div></div>
+            <div class="form-row" id="setupMinuteRow" hidden><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg> 考试时长</label><div class="seg" id="setupMinutes"></div></div>
+            <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-library"/></svg> 科目 / 题库范围</label><div class="subject-picker" id="setupSubjects"></div></div>
+            <div class="form-row" id="setupChapterRow"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg> 章节范围</label><div class="subject-picker" id="setupChapters"></div></div>
+            <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"/></svg> 题型范围</label><div class="seg" id="setupBank"></div></div>
+          </div>
+          <div class="setup-col">
+            <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg> 抽题数量</label><div class="seg" id="setupCount"></div></div>
+            <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg> 出题控制</label>
+              <div class="setup-switches">
+                <div class="switch-row"><span class="switch-copy"><b>打乱题目</b><small>开启后乱序出题，关闭保持题库原顺序</small></span><button class="switch" id="setupShuffle" type="button" role="switch" aria-pressed="false" aria-label="打乱题目"></button></div>
+                <div class="switch-row" id="setupInstantRow"><span class="switch-copy"><b>即时判题</b><small>答题后立刻显示对错，题号绿色对 / 红色错</small></span><button class="switch" id="setupInstant" type="button" role="switch" aria-pressed="false" aria-label="即时判题"></button></div>
+                <div class="switch-row" id="setupAutoNextRow"><span class="switch-copy"><b>答对自动下一题</b><small>答对稍作停顿后自动切题，答错停下看解析</small></span><button class="switch" id="setupAutoNext" type="button" role="switch" aria-pressed="true" aria-label="答对自动下一题"></button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="panel setup-aside">
+        <div class="aside-title"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-circle"/></svg> 本次练习</div>
+        <div class="summary-list" id="setupSummary"></div>
+        <div class="form-actions">
+          <button class="btn primary" id="setupStartBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg> 开始答题</button>
+          <button class="btn" id="setupCancelBtn">取消</button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 答题 -->
+  <section id="quizView" class="view page" hidden>
+    <div class="mode-banner" id="quizModeBanner" hidden></div>
+    <div class="quiz-column">
+      <div class="progress-row">
+        <span id="quizProgress">—</span><span class="spacer"></span>
+        <span class="chip" id="quizTimer" hidden><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg> 60:00</span>
+        <button class="answered-entry" id="quizAnsweredBtn" type="button" aria-label="打开答题卡"><span id="quizAnswered">已答 0 / 0</span><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-up"/></svg></button>
+      </div>
+      <div class="progress-track"><i id="quizBar"></i></div>
+      <article class="qcard">
+        <div class="qmeta"><span class="tag" id="quizTag">—</span><span id="quizNo" class="muted"></span><span class="spacer"></span><button class="btn small" id="quizFavBtn"></button></div>
+        <div class="qstem" id="quizStem"></div>
+        <div class="opts" id="quizOpts"></div>
+        <div class="feedback" id="quizFeedback" hidden></div>
+        <div class="in-card-nav" id="quizNav">
+          <button class="btn" id="quizPrevBtn">上一题</button>
+          <button class="btn primary" id="quizNextBtn">下一题</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section id="resultView" class="view page" hidden>
+    <div class="score-card" id="scoreCard"></div>
+    <div class="result-actions" id="resultActions"></div>
+    <h2 class="section-title">逐题解析</h2>
+    <div id="resultList"></div>
+  </section>
+
+  <!-- 错题本 -->
+  <section id="wrongView" class="view page" hidden>
+    <div class="toolbar" id="wrongTabs"></div>
+    <div class="toolbar">
+      <button class="btn primary" id="wrongRedoBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg> 重做所选题库错题</button>
+      <button class="btn" id="wrongExportBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg> 导出错题</button>
+      <button class="btn danger" id="wrongClearBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg> 清空当前题库错题</button>
+      <span class="spacer"></span>
+      <span class="chip" id="wrongChip">0 道错题</span>
+    </div>
+    <div id="wrongList"></div>
+  </section>
+
+  <!-- 收藏夹 -->
+  <section id="favView" class="view page" hidden>
+    <div class="toolbar" id="favTabs"></div>
+    <div class="toolbar">
+      <button class="btn primary" id="favReciteBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"/></svg> 背诵当前题库收藏</button>
+      <span class="spacer"></span>
+      <span class="chip" id="favChip">0 道收藏</span>
+    </div>
+    <div id="favList"></div>
+  </section>
+
+  <!-- 分题库重做入口 -->
+  <section id="redoPickView" class="view page" hidden>
+    <div class="hero-banner glass">
+      <div class="hero-copy">
+        <span class="hero-eyebrow"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg> 错题重做</span>
+        <h1>按题库分开重做</h1>
+        <p>每个题库单独开练、不混题；连续答对 2 次自动移出错题本</p>
+      </div>
+      <span class="chip" id="redoPickChip">0 道错题</span>
+    </div>
+    <div id="redoPickGrid" class="subject-grid"></div>
+    <div class="panel" style="margin-top:.9rem"><p class="muted" style="margin:0">规则：答对一次记连对 1/2，仍留在错题本；连对第 2 次才移出，中途答错连对清零。</p></div>
+  </section>
+
+  <!-- 错题重做 -->
+  <section id="redoView" class="view page" hidden>
+    <div class="toolbar" id="redoTabs"></div>
+    <div class="mode-banner"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg> <span>错题重做 · 逐题重做</span></div>
+    <div class="quiz-column">
+      <div class="progress-row"><span id="redoProgress">—</span><span class="spacer"></span><span id="redoStat" class="muted"></span></div>
+      <div class="progress-track"><i id="redoBar"></i></div>
+      <article class="qcard">
+        <div class="qmeta"><span class="tag" id="redoTag">—</span><span id="redoNo" class="muted"></span></div>
+        <div class="qstem" id="redoStem"></div>
+        <div class="opts" id="redoOpts"></div>
+        <div class="feedback" id="redoFeedback" hidden></div>
+        <div class="in-card-nav" id="redoNav">
+          <button class="btn" id="redoPrevBtn">上一题</button>
+          <button class="btn primary" id="redoNextBtn">下一题</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 背题模式 -->
+  <section id="reciteView" class="view page" hidden>
+    <div class="mode-banner"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"/></svg> <span>背题模式 · 逐题浏览题目、答案与解析</span></div>
+    <div class="toolbar" id="reciteFilters"></div>
+    <div class="quiz-column">
+      <div class="progress-row"><span id="reciteProgress">—</span><span class="spacer"></span><span id="reciteStat" class="muted"></span></div>
+      <div class="progress-track"><i id="reciteBar"></i></div>
+      <article class="qcard">
+        <div class="qmeta"><span class="tag" id="reciteTag">—</span><span id="reciteNo" class="muted"></span><span class="spacer"></span><button class="btn small" id="reciteFavBtn"></button></div>
+        <div class="qstem" id="reciteStem"></div>
+        <div class="opts" id="reciteOpts"></div>
+        <div class="answer-box" id="reciteAnswer"></div>
+        <div class="in-card-nav" id="reciteNav">
+          <button class="btn" id="recitePrevBtn">上一题</button>
+          <button class="btn primary" id="reciteNextBtn">下一题</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 导入 / 导出 / API 管理 -->
+  <section id="manageView" class="view page" hidden>
+    <div class="manage-bar">
+      <button class="btn primary" id="mQuickImportBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg> 导入题库</button>
+      <button class="btn" id="mQuickAddBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pencil-square"/></svg> 添加题目</button>
+      <button class="btn" id="mExportAllBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg> 导出全部题库</button>
+      <span class="spacer"></span>
+      <span class="chip" id="mBankChip">0 个自定义题库</span>
+    </div>
+    <div class="manage-grid">
+      <div class="panel">
+        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg> 导入到题库</h2>
+        <p class="muted">先选择「新建题库」或「追加到现有题库」，支持文字粘贴、JSON 文件与图片识别入库。</p>
+        <div class="field"><label>导入目标</label><div class="seg" id="mTargetMode"></div></div>
+        <div class="field" id="mNewBankRow"><label>新建题库名称</label><input id="mSubject" placeholder="例如：计算机网络"></div>
+        <div class="field" id="mExistingBankRow" hidden><label>追加到现有题库</label><select id="mExistingSubject"></select></div>
+        <div class="field"><label>选择 JSON 或图片文件（图片自动识别为文字）</label><input type="file" id="mFile" accept=".json,.txt,.png,.jpg,.jpeg,.webp,application/json,text/plain,image/*"></div>
+        <div class="field"><label>或粘贴文字 / JSON（图片识别结果也会填入此处供校对）</label><textarea id="mJson" rows="6" placeholder='[{"stem":"题干","opts":{"A":"A","B":"B"},"ans":"A","explain":"解析"}]&#10;也支持纯文本：题干 / A. / B. / C. / D. / 答案：A'></textarea></div>
+        <div class="btn-row"><button class="btn primary" id="mImportBtn">导入题库</button><button class="btn" id="mSampleBtn">填入示例</button></div>
+      </div>
+      <div class="panel">
+        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pencil-square"/></svg> 手动添加一题</h2>
+        <div class="field"><label>题库名称</label><input id="mSubjOne" list="mSubjectList" placeholder="选择现有或输入新题库名称"></div>
+        <datalist id="mSubjectList"></datalist>
+        <div class="field"><label>题型</label><select id="mBank"><option value="单选">单选题</option><option value="判断">判断题</option></select></div>
+        <div class="field"><label>章 / 节（可选）</label><input id="mChapterOne" placeholder="例如：第一章 绪论"></div>
+        <div class="field"><label>题干</label><textarea id="mStem" rows="3"></textarea></div>
+        <div class="opt-inputs" id="mOptsArea">
+          <input id="mOptA" placeholder="选项 A"><input id="mOptB" placeholder="选项 B">
+          <input id="mOptC" placeholder="选项 C"><input id="mOptD" placeholder="选项 D">
+        </div>
+        <div class="field"><label>正确答案</label><select id="mAns"></select></div>
+        <div class="field"><label>解析（可选）</label><textarea id="mExplain" rows="2" placeholder="留空时，配置 AI 后可自动生成解析"></textarea></div>
+        <div class="btn-row"><button class="btn primary" id="mAddOneBtn">添加这一题</button></div>
+      </div>
+      <div class="panel span-all">
+        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg> 按题库导出（文件夹打包）</h2>
+        <p class="muted">导出为 ZIP 文件，内部按题库名称建立对应文件夹，每个文件夹含该题库的题目 JSON。</p>
+        <div class="field"><label>选择要导出的题库</label><select id="mExportSubject"></select></div>
+        <div class="btn-row">
+          <button class="btn primary" id="mExportOneBtn">导出所选题库文件夹</button>
+          <button class="btn" id="mExportAllBtn2">导出全部题库（按题库分文件夹）</button>
+        </div>
+      </div>
+      <div class="panel span-all">
+        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-api"/></svg> AI 解析接口配置</h2>
+        <p class="muted">配置豆包 / DeepSeek / 千问 / ChatGPT 等 OpenAI 兼容接口后，练习答错且题目无解析时会自动请求模型生成解析并缓存（答对不消耗额度）；密钥仅保存在本机浏览器。若直接双击本地文件打开，部分服务商会因跨域（CORS）拒绝浏览器直连，建议用本地服务或 WebView 打开，或选用允许跨域的接口。</p>
+        <div class="field"><label>服务商</label><select id="apiProvider">
+          <option value="doubao">豆包（火山方舟）</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="qwen">通义千问（DashScope）</option>
+          <option value="chatgpt">ChatGPT（OpenAI）</option>
+          <option value="custom">自定义 OpenAI 兼容</option>
+        </select></div>
+        <div class="api-grid">
+          <div class="field"><label>API Base URL</label><input id="apiBase" placeholder="https://ark.cn-beijing.volces.com/api/v3"></div>
+          <div class="field"><label>模型名称</label><input id="apiModel" placeholder="doubao-1.5-lite-32k"></div>
+        </div>
+        <div class="field"><label>API Key</label><input id="apiKey" type="password" placeholder="sk-..." autocomplete="off"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="apiSaveBtn">保存配置</button>
+          <button class="btn" id="apiTestBtn">测试连接</button>
+          <button class="btn danger" id="apiClearBtn">清除配置</button>
+          <span class="chip" id="apiStatus">未配置</span>
+        </div>
+      </div>
+      <div class="panel span-all">
+        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-library"/></svg> 已添加的自定义题库</h2>
+        <div id="mCustomList"></div>
+        <div class="btn-row"><button class="btn danger" id="mClearCustomBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg> 清空自定义题库</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部滑出答题卡抽屉（所有视图共用） -->
+  <div class="drawer-mask" id="drawerMask" hidden></div>
+  <div class="sheet-drawer" id="sheetDrawer" hidden aria-label="答题卡">
+    <div class="drawer-handle"></div>
+    <div class="sheet-head">
+      <span class="sheet-title"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg> <span id="drawerTitle">答题卡</span></span>
+      <span id="drawerStat" class="muted">0 / 0</span>
+      <button class="icon-btn" id="drawerCloseBtn" aria-label="关闭答题卡"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="sheet-grid" id="drawerSheet"></div>
+    <div class="legend" id="drawerLegend"><span><i class="un"></i>未答</span><span><i class="done"></i>已答</span><span><i class="good"></i>答对</span><span><i class="bad"></i>答错</span><span><i class="cur"></i>当前</span></div>
+    <div class="drawer-note" id="drawerNote" hidden>自由练习不显示答题卡题号，答完最后一题自动结算。</div>
+  </div>
+
+  <!-- 断点续答弹窗 -->
+  <div class="modal-mask" id="resumeMask" hidden>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+      <h3 id="resumeTitle">继续上次练习？</h3>
+      <p id="resumeDesc" class="muted"></p>
+      <div class="modal-actions">
+        <button class="btn" id="resumeRestartBtn">重新开始</button>
+        <button class="btn primary" id="resumeContinueBtn">继续上次进度</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="english_bank.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
