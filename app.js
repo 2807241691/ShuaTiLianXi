@@ -1382,9 +1382,32 @@
     $('reciteNo').textContent = q.subject + ' · 第 ' + q.no + ' 题';
     $('reciteStem').textContent = q.stem;
     renderOpts($('reciteOpts'), q, { picked: q.ans, reveal: false, locked: true });
+    const exp = explainOf(q);
+    const pname = (API_PRESETS[API.provider] || {}).name || 'AI';
     $('reciteAnswer').innerHTML = '<div><b>正确答案：</b><span class="ans">' +
       esc(q.ans) + '. ' + esc(q.opts[q.ans]) + '</span></div>' +
-      '<div class="exp"><b>解析：</b>' + esc(explainOf(q) || '暂无解析') + '</div>';
+      '<div class="exp" id="reciteExpBox" data-qid="' + esc(q.id) + '"><b>解析：</b>' +
+      esc(exp || '暂无解析') + '</div>';
+    // 已接入 API 且本题无自带/缓存解析时，自动生成并回填（切题不串解析）
+    if (!exp && apiReady()) {
+      const slot = $('reciteExpBox');
+      const fillReciteAI = () => {
+        slot.innerHTML = '<b>解析：</b>' + ico('sparkle', 'sm') + ' 正在生成 ' + esc(pname) + ' 解析…';
+        askAIExplain(q).then(aiText => {
+          if (slot.isConnected && slot.dataset.qid === q.id) {
+            slot.innerHTML = '<b>' + esc(pname) + ' 解析：</b>' + esc(aiText);
+          }
+        }).catch(err => {
+          if (slot.isConnected && slot.dataset.qid === q.id) {
+            slot.innerHTML = '<b>AI 解析生成失败：</b>' + esc(apiErrorText(err)) +
+              ' <button class="btn small" type="button" id="reciteAiRetryBtn">重试</button>';
+            const retry = slot.querySelector('#reciteAiRetryBtn');
+            if (retry) retry.onclick = fillReciteAI;
+          }
+        });
+      };
+      fillReciteAI();
+    }
     $('recitePrevBtn').disabled = i === 0;
     $('reciteNextBtn').disabled = i === list.length - 1;
     syncFavButtons();
