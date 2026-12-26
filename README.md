@@ -89,7 +89,7 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 
 | 目录 / 文件 | 说明 |
 | :--- | :--- |
-| `quiz-app/` | 网页核心源码（`index.html`、`styles.css`、`app.js`、`data.js`、`english_bank.js`），即 GitHub Pages 发布目录 |
+| `ShuaTi-app/` | 网页核心源码（`index.html`、`styles.css`、`app.js`、`data.js`、`english_bank.js`），即 GitHub Pages 发布目录 |
 | `packaging/electron/` | Windows exe 打包工程与液态玻璃图标 |
 | `packaging/android/` | Android apk 打包工程与液态玻璃图标 |
 | `releases/` | 已打包好的 Windows exe 与 Android apk |
