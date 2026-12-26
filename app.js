@@ -15,7 +15,6 @@
   const LS_INSTANT = 'quiz_instant_v1';
   const LS_AUTONEXT = 'quiz_autonext_v1';
   const LS_FX = 'quiz_fx_v1';
-  const ALL_SUBJECT = '全部科目';
   const ALL_CHAPTER = '全部章节';
   const MARX = '马克思主义基本原理';
   const MKT = '市场营销';
@@ -114,12 +113,22 @@
   function questionById(id) { return allQuestions().find(q => q.id === id); }
   function subjectNames(list) { return Array.from(new Set(list.map(q => q.subject))); }
   function bankNames() { return [MARX, MKT, ENG].concat(subjectNames(CUSTOM).filter(n => n !== MARX && n !== MKT && n !== ENG)); }
+  // 练习始终锁定单个题库，不跨题库混答
+  function currentBank() {
+    const names = bankNames();
+    return names.indexOf(state.setup.subject) >= 0 ? state.setup.subject : names[0];
+  }
   function chaptersOf(subject) {
     const qs = allQuestions().filter(q => q.subject === subject);
     const set = new Set(qs.map(chapterOf));
     if (subject === ENG) {
       // 预设章节保持既有顺序，导入的新章节自动追加，避免新题有总量却找不到入口
       const ordered = ENG_CHAPTERS.filter(c => set.has(c));
+      return ordered.concat(Array.from(set).filter(c => ordered.indexOf(c) < 0));
+    }
+    if (subject === MARX || subject === MKT) {
+      // 马原 / 市场营销按章节范围固定顺序展示，导入的新章节自动追加
+      const ordered = ['单选题', '判断题'].filter(c => set.has(c));
       return ordered.concat(Array.from(set).filter(c => ordered.indexOf(c) < 0));
     }
     return Array.from(set);
@@ -181,11 +190,13 @@
   /* ============ 音效与触觉反馈（纯离线合成，无需外部音频） ============ */
   let audioCtx = null;
   function playTone(ok) {
+    // 安卓端走原生 AudioTrack 桥，避免 WebView 音频策略导致静音
+    if (window.QuizFx && typeof window.QuizFx.play === 'function') {
+      try { window.QuizFx.play(!!ok); return; } catch (e) {}
+    }
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
-    try {
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+    const schedule = () => {
       const t0 = audioCtx.currentTime;
       const notes = ok ? [[523.25, 0, 0.09], [783.99, 0.075, 0.16]]
         : [[329.63, 0, 0.11], [246.94, 0.095, 0.19]];
@@ -199,6 +210,12 @@
         osc.connect(gain); gain.connect(audioCtx.destination);
         osc.start(t0 + start); osc.stop(t0 + start + dur + 0.02);
       });
+    };
+    try {
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().then(schedule).catch(() => {});
+      } else schedule();
     } catch (e) {}
   }
   function feedbackFX(ok) {
@@ -276,11 +293,11 @@
   })();
 
   /* ============ 视图切换 ============ */
-  const VIEWS = ['home', 'chapter', 'setup', 'quiz', 'result', 'wrong', 'redoPick', 'redo', 'recite', 'fav', 'manage'];
+  const VIEWS = ['home', 'chapter', 'setup', 'quiz', 'result', 'wrong', 'redoPick', 'redo', 'recite', 'fav', 'settings', 'manage', 'api'];
   const TITLES = {
     home: '刷题练习', chapter: '题库章节', setup: '练习配置',
     quiz: '答题中', result: '练习结果', wrong: '错题本', redoPick: '分题库重做', redo: '错题重做',
-    recite: '背题模式', fav: '收藏夹', manage: '题库与接口'
+    recite: '背题模式', fav: '收藏夹', settings: '设置', manage: '题库导入与管理', api: '添加 API · AI 解析接口'
   };
   function show(name) {
     clearAutoNext();
@@ -290,6 +307,7 @@
     state.view = name;
     VIEWS.forEach(v => { $(v + 'View').hidden = v !== name; });
     $('navBack').hidden = name === 'home';
+    $('settingsBtn').hidden = name === 'quiz';
     $('brandText').textContent = TITLES[name] || '刷题练习';
     document.title = (TITLES[name] || '刷题练习') + ' · 刷题练习';
     window.scrollTo(0, 0);
@@ -302,14 +320,14 @@
     showReport: false,
     chapterBank: MARX,
     setup: {
-      subject: ALL_SUBJECT, chapter: ALL_CHAPTER, mode: 'practice', minutes: 60, bank: 'all', count: 'all',
+      subject: bankNames()[0], chapter: ALL_CHAPTER, mode: 'practice', minutes: 60, count: 'all',
       shuffle: loadJson(LS_SHUFFLE, false) === true,
       instant: loadJson(LS_INSTANT, true) === true,
       autoNext: loadJson(LS_AUTONEXT, true) === true
     },
     fx: { enabled: loadJson(LS_FX, true) === true },
     quiz: { list: [], i: 0, picked: {}, recorded: {}, reveal: {}, instant: true,
-      timer: null, deadline: 0, mode: 'practice', subject: ALL_SUBJECT, chapter: ALL_CHAPTER, autoTimer: null },
+      timer: null, deadline: 0, mode: 'practice', subject: bankNames()[0], chapter: ALL_CHAPTER, autoTimer: null },
     result: null,
     wrongTab: 'all', expanded: {},
     favTab: 'all',
@@ -489,8 +507,8 @@
     const allWrong = activeWrongCount();
     $('heroTitle').textContent = allWrong ? '错题 ' + allWrong + ' 道，今天清掉它们' : '把刷题变成肌肉记忆';
     $('heroSub').textContent = allWrong
-      ? '先重做错题，再开新题 · 多题库分章节管理 · 亮暗双主题'
-      : '多题库分章节练习 · 错题自动收录 · 亮暗双主题适配';
+      ? '当前错题 ' + allWrong + ' 道 · 点开始练习选题，或进错题本重做 · 亮暗双主题'
+      : '多题库独立练习 · 错题自动收录 · 亮暗双主题适配';
 
     const grid = $('subjectGrid');
     grid.innerHTML = '';
@@ -629,7 +647,8 @@
     const st = statsOf(name);
     const chs = chaptersOf(name);
     $('chapterHero').innerHTML = '<div class="hero-copy"><span class="hero-eyebrow">' + ico('folder', 'sm') + ' 题库章节</span>' +
-      '<h1>' + esc(name) + '</h1><p>' + qs.length + ' 题 · ' + chs.length + ' 个章节模块 · 累计作答 ' +
+      '<h1>' + esc(name) + '</h1><p>' + qs.length + ' 题 · ' +
+      chs.length + ' 个章节模块 · 累计作答 ' +
       st.answered + ' 次 · 当前错题 ' + st.wrong + ' 道</p></div>';
     $('chapterActions').innerHTML = '';
     const mk = (text, cls, fn) => {
@@ -815,10 +834,10 @@
     const fallback = !list.length;
     if (fallback) add(qs, 50);
     state.setup.subject = subject; state.setup.chapter = chapter;
-    state.setup.mode = 'practice'; state.setup.bank = 'all'; state.setup.count = 'all';
+    state.setup.mode = 'practice'; state.setup.count = 'all';
     state.quiz = { list, i: 0, picked: {}, recorded: {}, reveal: {}, instant: effectiveInstant(),
       timer: null, autoTimer: null, deadline: 0, mode: 'practice', subject, chapter, shuffle: false,
-      count: 'all', bank: 'all', minutes: state.setup.minutes, autoNext: state.setup.autoNext, weak: true };
+      count: 'all', minutes: state.setup.minutes, autoNext: state.setup.autoNext, weak: true };
     show('quiz'); renderQuiz(); $('quizTimer').hidden = true; saveSession();
     toast(fallback ? '该模块暂无薄弱题，已安排整章巩固'
       : '薄弱模块练习 · ' + chapter + ' · 已抽 ' + list.length + ' 题（错题优先）');
@@ -843,12 +862,13 @@
   }
   function poolForSetup() {
     return allQuestions().filter(q =>
-      (state.setup.subject === ALL_SUBJECT || q.subject === state.setup.subject) &&
-      (state.setup.chapter === ALL_CHAPTER || chapterOf(q) === state.setup.chapter) &&
-      (state.setup.bank === 'all' || q.bank === state.setup.bank));
+      q.subject === state.setup.subject &&
+      (state.setup.chapter === ALL_CHAPTER || chapterOf(q) === state.setup.chapter));
   }
   function renderSetup() {
     const s = state.setup;
+    if (bankNames().indexOf(s.subject) < 0) s.subject = bankNames()[0];
+    if (s.chapter !== ALL_CHAPTER && chaptersOf(s.subject).indexOf(s.chapter) < 0) s.chapter = ALL_CHAPTER;
     $('setupTitle').textContent = (s.mode === 'exam' ? '模拟考试' : '自由练习') + ' · 练习配置';
     seg($('setupMode'), [
       { label: ico('pen', 'sm') + ' 自由练习', value: 'practice' },
@@ -859,7 +879,7 @@
       { label: '30 分钟', value: '30' }, { label: '60 分钟', value: '60' }, { label: '90 分钟', value: '90' }
     ], String(s.minutes), v => { s.minutes = Number(v); renderSetup(); });
 
-    const names = [ALL_SUBJECT].concat(bankNames());
+    const names = bankNames();
     $('setupSubjects').innerHTML = names.map(n =>
       '<button class="' + (n === s.subject ? 'on' : '') + '" data-sub="' + esc(n) + '">' + esc(n) + '</button>').join('');
     $('setupSubjects').querySelectorAll('button').forEach(b => {
@@ -867,7 +887,7 @@
         s.subject = b.dataset.sub; s.chapter = ALL_CHAPTER; renderSetup();
       };
     });
-    const chs = s.subject === ALL_SUBJECT ? [] : chaptersOf(s.subject);
+    const chs = chaptersOf(s.subject);
     $('setupChapterRow').hidden = !chs.length;
     $('setupChapters').innerHTML = [ALL_CHAPTER].concat(chs).map(c =>
       '<button class="' + (c === s.chapter ? 'on' : '') + '" data-ch="' + esc(c) + '">' + esc(c) + '</button>').join('');
@@ -875,9 +895,6 @@
       b.onclick = () => { s.chapter = b.dataset.ch; renderSetup(); };
     });
 
-    seg($('setupBank'), [
-      { label: '全部题型', value: 'all' }, { label: '判断题', value: '判断' }, { label: '单选题', value: '单选' }
-    ], s.bank, v => { s.bank = v; renderSetup(); });
     seg($('setupCount'), [
       { label: '全部', value: 'all' }, { label: '20 题', value: '20' },
       { label: '50 题', value: '50' }, { label: '100 题', value: '100' }
@@ -894,7 +911,6 @@
       '<div class="summary-item"><span>题库</span><b>' + esc(s.subject) + '</b></div>' +
       '<div class="summary-item"><span>章节</span><b>' + esc(s.chapter) + '</b></div>' +
       '<div class="summary-item"><span>模式</span><b>' + (s.mode === 'exam' ? '模拟考试 · ' + s.minutes + ' 分钟' : '自由练习 · 不限时') + '</b></div>' +
-      '<div class="summary-item"><span>题型</span><b>' + (s.bank === 'all' ? '全部题型' : s.bank + '题') + '</b></div>' +
       '<div class="summary-item"><span>顺序</span><b>' + (s.shuffle ? '打乱题目' : '原顺序') + '</b></div>' +
       '<div class="summary-item"><span>判题</span><b>' + (effectiveInstant() ? '即时判题 · 绿对红错' : '交卷后统一判分') + '</b></div>' +
       '<div class="summary-item"><span>答对</span><b>' + (effectiveInstant() && s.autoNext ? '自动下一题' : '手动下一题') + '</b></div>' +
@@ -943,7 +959,7 @@
     if (!list.length) { toast('该条件下没有题目'); return; }
     state.quiz = { list, i: 0, picked: {}, recorded: {}, reveal: {}, instant: effectiveInstant(),
       timer: null, autoTimer: null, deadline: 0, mode: s.mode, subject: s.subject, chapter: s.chapter,
-      shuffle: s.shuffle, count: s.count, bank: s.bank, minutes: s.minutes, autoNext: s.autoNext };
+      shuffle: s.shuffle, count: s.count, minutes: s.minutes, autoNext: s.autoNext };
     show('quiz');
     renderQuiz();
     if (s.mode === 'exam') {
@@ -980,7 +996,7 @@
     } else {
       const hint = ok ? '暂无解析'
         : (API.key ? '暂无解析（AI 配置不完整，请补全 Base URL 与模型名）'
-          : '暂无解析（可在首页「添加 / 导入题库」→「AI 解析接口配置」中配置）');
+          : '暂无解析（可在顶栏「设置」→「添加 API · AI 解析接口」中配置）');
       box.innerHTML = text + '<br><b>解析：</b>' + hint;
     }
   }
@@ -1052,7 +1068,7 @@
       else wrongList.push(q);
       if (p && !recorded[q.id]) { recordAnswer(q, p, undefined, false); recorded[q.id] = true; }
     });
-    addHistory({ subject: state.quiz.subject === ALL_SUBJECT ? '多题库综合' : state.quiz.subject,
+    addHistory({ subject: state.quiz.subject,
       chapter: state.quiz.chapter,
       mode: state.quiz.weak ? '薄弱模块练习' : (state.quiz.mode === 'exam' ? '模拟考试' : '自由练习'),
       total: list.length, correct });
@@ -1076,7 +1092,7 @@
     };
     if (r.wrongList.length) mk(ico('redo', 'sm') + ' 重做本次错题', 'primary', () => startRedo(r.wrongList, '本次错题重做', '本次错题'));
     mk(ico('pencil-square', 'sm') + ' 再练一套', '', () => openSetup(state.quiz.subject, state.quiz.mode, state.quiz.chapter));
-    mk(ico('chart', 'sm') + ' 查看掌握报告', '', () => openReportFor(state.quiz.subject === ALL_SUBJECT ? 'all' : state.quiz.subject));
+    mk(ico('chart', 'sm') + ' 查看掌握报告', '', () => openReportFor(state.quiz.subject));
     mk(ico('home', 'sm') + ' 返回首页', '', () => { renderHome(); show('home'); });
 
     const box = $('resultList');
@@ -1323,7 +1339,7 @@
     renderWrongBook(); renderHome(); show('wrong');
   }
 
-  /* ============ 背题模式：科目与题型动态生成 ============ */
+  /* ============ 背题模式：科目与章节动态生成 ============ */
   function buildReciteList() {
     const { subject, chapter, wrongOnly } = state.recite;
     return allQuestions().filter(q => {
@@ -1709,7 +1725,7 @@
       } catch (e) {}
     }
     return { ok: false, err: '图片识别失败' + (ocrErr ? '：' + ocrErr : '：未配置支持视觉的 AI 接口') +
-      '。可在「AI 解析接口配置」填入支持视觉的模型（如豆包 / 千问 / ChatGPT）后重试，或直接粘贴文字。' };
+      '。可在顶栏「设置」→「添加 API · AI 解析接口」填入支持视觉的模型（如豆包 / 千问 / ChatGPT）后重试，或直接粘贴文字。' };
   }
 
   /* ============ 断点续答会话 ============ */
@@ -1729,9 +1745,10 @@
     if (!s || !Array.isArray(s.ids) || !s.ids.length) return;
     const list = s.ids.map(questionById).filter(Boolean);
     if (list.length !== s.ids.length) { clearSession(); return; }
+    const subj = bankNames().indexOf(s.subject) >= 0 ? s.subject : (list[0] ? list[0].subject : bankNames()[0]);
     $('resumeTitle').textContent = s.mode === 'exam' ? '继续上次模拟考试？' : '继续上次练习？';
     $('resumeDesc').textContent = '检测到未完成的' + (s.weak ? '薄弱模块练习' : (s.mode === 'exam' ? '考试' : '练习')) +
-      '：' + s.subject + (s.weak && s.chapter && s.chapter !== ALL_CHAPTER ? ' · ' + s.chapter : '') +
+      '：' + subj + (s.weak && s.chapter && s.chapter !== ALL_CHAPTER ? ' · ' + s.chapter : '') +
       '，第 ' + (s.i + 1) + ' / ' + list.length + ' 题，已答 ' +
       Object.keys(s.picked || {}).length + ' 题。继续将恢复原题位置与作答记录。';
     $('resumeMask').hidden = false;
@@ -1740,9 +1757,9 @@
       state.quiz = {
         list, i: Math.min(s.i || 0, list.length - 1), picked: s.picked || {},
         recorded: s.recorded || {}, reveal: s.reveal || {}, instant: !!s.instant,
-        timer: null, deadline: s.deadline || 0, mode: s.mode, subject: s.subject,
+        timer: null, deadline: s.deadline || 0, mode: s.mode, subject: subj,
         chapter: s.chapter || ALL_CHAPTER, shuffle: !!s.shuffle, count: s.count || 'all',
-        bank: s.bank || 'all', minutes: s.minutes || 60, weak: !!s.weak,
+        minutes: s.minutes || 60, weak: !!s.weak,
         autoNext: s.autoNext !== false, autoTimer: null
       };
       state.setup.mode = s.mode; state.setup.subject = s.subject;
@@ -1767,8 +1784,8 @@
       if (state.view === 'quiz') { saveSession(); renderHome(); }
       else if (state.view === 'result' || state.view === 'wrong' || state.view === 'redoPick' || state.view === 'redo'
         || state.view === 'fav' || state.view === 'recite' || state.view === 'setup') renderHome();
-      else if (state.view === 'chapter') renderHome();
-      else if (state.view === 'manage') renderHome();
+      else if (state.view === 'chapter' || state.view === 'settings') renderHome();
+      else if (state.view === 'manage' || state.view === 'api') { show('settings'); return; }
       show('home');
     };
     $('openReportBtn').onclick = () => { state.showReport = !state.showReport; renderHomeReport(); };
@@ -1791,18 +1808,16 @@
       if (idx >= 0) { state.recite.i = idx; renderRecite(); }
       show('recite');
     };
-    $('quickPracticeBtn').onclick = () => { state.setup.mode = 'practice'; openSetup(ALL_SUBJECT); };
-    $('quickExamBtn').onclick = () => { state.setup.mode = 'exam'; openSetup(ALL_SUBJECT); };
-    $('heroCtaBtn').onclick = () => {
-      if (activeWrongCount()) {
-        state.wrongTab = 'all'; renderWrongBook(); show('wrong');
-      } else { state.setup.mode = 'practice'; openSetup(ALL_SUBJECT); }
-    };
+    $('quickPracticeBtn').onclick = () => { state.setup.mode = 'practice'; openSetup(currentBank()); };
+    $('quickExamBtn').onclick = () => { state.setup.mode = 'exam'; openSetup(currentBank()); };
+    $('heroCtaBtn').onclick = () => { state.setup.mode = 'practice'; openSetup(currentBank()); };
     $('quickWrongBookBtn').onclick = () => { state.wrongTab = 'all'; renderWrongBook(); show('wrong'); };
     $('quickFavBtn').onclick = () => { state.favTab = 'all'; renderFavorite(); show('fav'); };
     $('quickRedoBtn').onclick = () => { renderRedoPick(); show('redoPick'); };
     $('quickReciteBtn').onclick = () => { state.recite.subject = 'all'; state.recite.chapter = 'all'; refreshRecite(); show('recite'); };
+    $('settingsBtn').onclick = () => show('settings');
     $('addBankBar').onclick = () => { renderManage(); show('manage'); };
+    $('addApiBar').onclick = () => { show('api'); };
 
     $('setupShuffle').onclick = () => {
       state.setup.shuffle = !state.setup.shuffle;
@@ -2019,6 +2034,64 @@
         el.style.setProperty('--my', (e.clientY - r.top) + 'px');
       });
     }, { passive: true });
+  })();
+
+  /* 液态玻璃：动态 SDF 位移图 + 指针扰动，参考 shuding/liquid-glass 与 Apple Liquid Glass 折射方案
+     Chromium / Android WebView / Electron 启用实时边缘折射，其余自动降级为磨砂玻璃 */
+  (function initLiquidGlass() {
+    const img = $('lgDispImg');
+    if (!img) return;
+    try {
+      const on = /Chrome|Chromium|Edg/i.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'blur(1px)');
+      const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const N = 64, c = document.createElement('canvas');
+      c.width = c.height = N;
+      const ctx = c.getContext('2d'), d = ctx.createImageData(N, N);
+      const pointer = { x: 0, y: 0 };
+      document.addEventListener('pointermove', e => {
+        pointer.x = (e.clientX / Math.max(innerWidth, 1)) * 2 - 1;
+        pointer.y = (e.clientY / Math.max(innerHeight, 1)) * 2 - 1;
+      }, { passive: true });
+
+      function frame(now) {
+        const t = now * 0.001;
+        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+          const u = x / (N - 1) * 2 - 1, v = y / (N - 1) * 2 - 1;
+          const au = Math.abs(u), av = Math.abs(v);
+          const edge = Math.pow(Math.max(au, av), 6);
+          // 缓慢呼吸波 + 指针附近局部折射增强，让边缘像液体一样持续流动
+          const wave = reduced ? 0 : Math.sin(t * 1.1 + u * 2.4 + v * 1.8) * 0.16
+            + Math.cos(t * 0.73 - u * 1.7 + v * 2.1) * 0.10;
+          const du = u - pointer.x, dv = v - pointer.y;
+          const ripple = reduced ? 0 : Math.exp(-(du * du + dv * dv) * 5) * 0.32;
+          const amp = (1 + wave + ripple) * edge;
+          const nx = -Math.sign(u) * Math.pow(au, 4) * amp;
+          const ny = -Math.sign(v) * Math.pow(av, 4) * amp;
+          const k = (y * N + x) * 4;
+          d.data[k] = Math.round(128 + nx * 127);
+          d.data[k + 1] = Math.round(128 + ny * 127);
+          d.data[k + 2] = 128; d.data[k + 3] = 255;
+        }
+        ctx.putImageData(d, 0, 0);
+        const url = c.toDataURL('image/png');
+        img.setAttribute('href', url);
+        img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
+      }
+
+      frame(0);
+      if (on) document.documentElement.dataset.lg = 'on';
+      if (on && !reduced) {
+        // 节流至约 12fps（移动端 7fps），页面隐藏时暂停，兼顾动态观感与续航
+        const interval = matchMedia('(pointer: coarse)').matches ? 140 : 80;
+        let last = 0, raf = 0;
+        const loop = now => {
+          raf = requestAnimationFrame(loop);
+          if (document.hidden || now - last < interval) return;
+          last = now; frame(now);
+        };
+        raf = requestAnimationFrame(loop);
+      }
+    } catch (e) {}
   })();
 
   initTheme();

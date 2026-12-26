@@ -27,6 +27,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
   --glass:rgba(255,255,255,.68);--glass-soft:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.88);
   --glass-border:rgba(255,255,255,.86);--glass-edge:rgba(96,126,168,.22);
   --shine:rgba(255,255,255,.9);--shard:rgba(255,255,255,.46);
+  --lg-rim:rgba(255,255,255,.82);--lg-rim2:rgba(96,126,168,.16);--lg-spec:rgba(255,255,255,.5);--lg-sheen:rgba(255,255,255,.22);
   --shadow:0 12px 30px rgba(30,64,120,.08),0 2px 6px rgba(30,64,120,.04);
   --blob1:rgba(47,102,201,.11);--blob2:rgba(15,155,142,.10);--blob3:rgba(96,165,250,.09);
   --track:rgba(47,102,201,.12);--glow-rgb:47,102,201;
@@ -39,14 +40,27 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
   --glass:rgba(22,34,56,.66);--glass-soft:rgba(22,34,56,.54);--glass-strong:rgba(26,39,64,.88);
   --glass-border:rgba(148,182,232,.18);--glass-edge:rgba(255,255,255,.09);
   --shine:rgba(255,255,255,.12);--shard:rgba(255,255,255,.055);
+  --lg-rim:rgba(190,218,255,.28);--lg-rim2:rgba(10,18,32,.5);--lg-spec:rgba(168,206,255,.16);--lg-sheen:rgba(255,255,255,.06);
   --shadow:0 14px 34px rgba(0,0,0,.34),0 2px 8px rgba(0,0,0,.2);
   --blob1:rgba(47,102,201,.15);--blob2:rgba(15,155,142,.13);--blob3:rgba(56,130,246,.12);
   --track:rgba(110,168,254,.15);--glow-rgb:110,168,254;
 }
 [data-theme]{--accent:var(--primary);--accent-2:var(--primary-2)}
 
+@keyframes lgFlow{
+  0%,100%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(2.4vw,-1.8vh,0) scale(1.07)}
+}
+@keyframes lgGlassDrift{
+  0%,100%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+}
+@keyframes lgSheen{
+  0%{background-position:0 0,165% 0,0 0}
+  55%,100%{background-position:0 0,-165% 0,0 0}
+}
 body::before{
-  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  content:"";position:fixed;inset:-4%;z-index:-2;pointer-events:none;animation:lgFlow 18s ease-in-out infinite;
   background:radial-gradient(48vw 42vw at 0% -6%,var(--blob1),transparent 72%),
     radial-gradient(44vw 38vw at 100% 4%,var(--blob2),transparent 72%),
     radial-gradient(52vw 42vw at 50% 104%,var(--blob3),transparent 70%),var(--bg);
@@ -60,30 +74,47 @@ body::before{
 .qcard:hover::after,.panel:hover::after,.add-bank-bar:hover::after{opacity:var(--glow-strength)}
 
 .topbar,.bottom-bar,.panel,.glass,.sheet-drawer{
-  background:var(--glass);backdrop-filter:blur(var(--glass-blur)) saturate(130%);
-  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(130%);
-  border:1px solid var(--glass-border);box-shadow:var(--shadow),inset 0 1px 0 var(--shine);
+  background:var(--glass);backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--shadow),inset 0 1.5px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim2);
   border-radius:var(--radius);
+}
+.topbar,.panel,.glass{
+  background-image:linear-gradient(115deg,transparent 14%,var(--lg-sheen) 38%,transparent 58%);
+  background-size:220% 100%;animation:lgGlassDrift 16s ease-in-out infinite;
 }
 .glass,.panel,.qcard,.action,.subject-card,.chapter-card,.score-card,.wq-card,.result-card{
   position:relative;overflow:hidden;
 }
 .action,.subject-card,.chapter-card,.qcard,.score-card,.result-card,.wq-card{
   background:var(--glass-soft);border:1px solid var(--glass-edge);
-  box-shadow:var(--shadow),inset 0 1px 0 var(--shine);border-radius:var(--radius);
+  box-shadow:var(--shadow),inset 0 1.5px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim2);border-radius:var(--radius);
 }
 .qcard::before,.action::before,.subject-card::before,.chapter-card::before,.score-card::before,.result-card::before{
   content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
-  background:linear-gradient(135deg,var(--shard) 0%,transparent 32%,transparent 76%,var(--shard) 100%);
-  clip-path:polygon(0 0,42% 0,0 42%);
+  background:radial-gradient(125% 85% at 10% -18%,var(--lg-spec),transparent 56%),
+    linear-gradient(118deg,transparent 26%,var(--lg-sheen) 45%,transparent 60%),
+    linear-gradient(135deg,var(--shard) 0%,transparent 32%,transparent 76%,var(--shard) 100%);
+  background-size:100% 100%,220% 100%,100% 100%;
+  animation:lgSheen 9s ease-in-out infinite;
+}
+.subject-card:nth-child(2n)::before,.chapter-card:nth-child(2n)::before,
+.qcard:nth-child(2n)::before,.action:nth-child(2n)::before{animation-delay:-4.5s}
+.subject-card:nth-child(3n)::before,.chapter-card:nth-child(3n)::before{animation-delay:-2s}
+/* 边缘折射：参考 iOS 26 Liquid Glass 的 feDisplacementMap 方案，Chromium 内核启用，其余自动降级为磨砂玻璃 */
+html[data-lg="on"] .topbar,html[data-lg="on"] .panel,html[data-lg="on"] .glass,
+html[data-lg="on"] .sheet-drawer,html[data-lg="on"] .qcard,html[data-lg="on"] .subject-card,
+html[data-lg="on"] .chapter-card,html[data-lg="on"] .action{
+  backdrop-filter:url(#lg-liquid) blur(var(--glass-blur)) saturate(155%);
 }
 .glass>*,.panel>*,.qcard>*,.action>*,.subject-card>*,.chapter-card>*,.score-card>*,.result-card>*{position:relative;z-index:1}
 
-#app{max-width:1200px;margin:0 auto;padding:0 var(--pad) 1rem}
+#app{max-width:1200px;margin:0 auto;padding:env(safe-area-inset-top,0px) var(--pad) 1rem}
 .page{padding-top:var(--gap)}
 
 /* ============ 顶栏 ============ */
-.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:.65rem;
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;display:flex;align-items:center;gap:.65rem;
   margin:var(--gap) auto 0;padding:.6rem .9rem;min-height:3.3rem}
 .brand{display:inline-flex;align-items:center;gap:.55rem;font-size:1.05rem;font-weight:700;letter-spacing:.02em}
 .brand-mark{display:inline-flex;align-items:center;justify-content:center;width:1.85rem;height:1.85rem;
@@ -172,6 +203,7 @@ body::before{
 .stat-row .muted{margin-left:auto}
 .section-title{display:flex;align-items:center;gap:.45rem;font-size:1rem;margin:0 0 .85rem;font-weight:700}
 .section-title .ico{color:var(--primary)}
+.settings-tip{margin:-.35rem 0 .2rem;font-size:.86rem}
 .action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16.5rem),1fr));gap:.9rem;margin-bottom:1.6rem}
 .action{display:flex;align-items:center;gap:.95rem;text-align:left;width:100%;
   padding:1.05rem 1.2rem;min-height:5.6rem;transition:transform .16s,border-color .16s,box-shadow .16s}
@@ -219,6 +251,9 @@ body::before{
 .add-bank-bar b{display:block;font-size:.98rem}
 .add-bank-bar small{display:block;color:var(--sub);font-size:.78rem;margin-top:.15rem}
 .add-bank-bar .ico.arrow{color:var(--primary);font-size:1.1rem}
+.add-bank-bar+.add-bank-bar{margin-top:.6rem}
+#addApiBar .ico-badge{color:var(--primary-2);border-color:var(--primary-2)}
+#addApiBar .ico.arrow{color:var(--primary-2)}
 
 /* ============ 题库章节页 ============ */
 .chapter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.9rem;margin-bottom:1.3rem}
@@ -547,6 +582,7 @@ body::before{
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(prefers-reduced-transparency:reduce){
   :root{--glass-blur:0px}
+  html[data-lg="on"] *{backdrop-filter:none!important}
   .topbar,.panel,.glass,.sheet-drawer,.action,.subject-card,.chapter-card,.qcard,.score-card,.wq-card,.result-card{
     background:var(--glass-strong)!important}
 }

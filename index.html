@@ -44,6 +44,11 @@
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
   <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  <filter id="lg-liquid" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+    <feImage id="lgDispImg" result="map" preserveAspectRatio="none"/>
+    <feDisplacementMap in="SourceGraphic" in2="map" scale="14" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
 </svg>
 
 <div id="app">
@@ -52,6 +57,7 @@
     <div class="brand" id="brandTitle"><span class="brand-mark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"/></svg></span><span id="brandText">刷题练习</span></div>
     <span class="spacer"></span>
     <span class="chip" id="wrongBadge" hidden><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-mark"/></svg> 错题 0</span>
+    <button class="icon-btn" id="settingsBtn" title="设置：导入题库 / API 解析" aria-label="设置"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gear"/></svg></button>
     <button class="icon-btn" id="fxBtn" title="开关音效与微震动" aria-label="开关音效与微震动" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-volume"/></svg></button>
     <button class="theme-toggle" id="themeBtn" title="切换亮 / 暗主题" aria-label="切换主题">
       <span class="theme-track">
@@ -95,7 +101,6 @@
 
     <h2 class="section-title">选择题库</h2>
     <div class="subject-grid" id="subjectGrid"></div>
-    <button class="add-bank-bar" id="addBankBar"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus-circle"/></svg></span><span class="bar-copy"><b>添加 / 导入题库</b><small>文字、JSON 或图片识别入库，支持导出文件夹备份</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     <div id="recentBox"></div>
     <div id="recentExamBox"></div>
   </section>
@@ -121,9 +126,8 @@
           <div class="setup-col">
             <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-list"/></svg> 练习模式</label><div class="seg" id="setupMode"></div></div>
             <div class="form-row" id="setupMinuteRow" hidden><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg> 考试时长</label><div class="seg" id="setupMinutes"></div></div>
-            <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-library"/></svg> 科目 / 题库范围</label><div class="subject-picker" id="setupSubjects"></div></div>
+            <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-library"/></svg> 题库</label><div class="subject-picker" id="setupSubjects"></div></div>
             <div class="form-row" id="setupChapterRow"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-folder"/></svg> 章节范围</label><div class="subject-picker" id="setupChapters"></div></div>
-            <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"/></svg> 题型范围</label><div class="seg" id="setupBank"></div></div>
           </div>
           <div class="setup-col">
             <div class="form-row"><label><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grid"/></svg> 抽题数量</label><div class="seg" id="setupCount"></div></div>
@@ -257,7 +261,15 @@
     </div>
   </section>
 
-  <!-- 导入 / 导出 / API 管理 -->
+  <!-- 设置入口 -->
+  <section id="settingsView" class="view page" hidden>
+    <h2 class="section-title">设置</h2>
+    <p class="muted settings-tip">管理题库、配置 AI 解析接口；导入内容与密钥仅保存在本机。</p>
+    <button class="add-bank-bar" id="addBankBar"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus-circle"/></svg></span><span class="bar-copy"><b>添加 / 导入题库</b><small>文字、JSON 或图片识别入库，支持导出文件夹备份</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    <button class="add-bank-bar" id="addApiBar"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-api"/></svg></span><span class="bar-copy"><b>添加 API · AI 解析接口</b><small>配置豆包 / DeepSeek / 千问 / ChatGPT，答错与背题自动生成解析</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+  </section>
+
+  <!-- 题库导入与管理 -->
   <section id="manageView" class="view page" hidden>
     <div class="manage-bar">
       <button class="btn primary" id="mQuickImportBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg> 导入题库</button>
@@ -302,8 +314,19 @@
         </div>
       </div>
       <div class="panel span-all">
-        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-api"/></svg> AI 解析接口配置</h2>
-        <p class="muted">配置豆包 / DeepSeek / 千问 / ChatGPT 等 OpenAI 兼容接口后，练习答错且题目无解析时会自动请求模型生成解析并缓存（答对不消耗额度）；密钥仅保存在本机浏览器。若直接双击本地文件打开，部分服务商会因跨域（CORS）拒绝浏览器直连，建议用本地服务或 WebView 打开，或选用允许跨域的接口。</p>
+        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-library"/></svg> 已添加的自定义题库</h2>
+        <div id="mCustomList"></div>
+        <div class="btn-row"><button class="btn danger" id="mClearCustomBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg> 清空自定义题库</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 独立 API 设置 -->
+  <section id="apiView" class="view page" hidden>
+    <div class="manage-grid">
+      <div class="panel span-all" id="apiConfigPanel">
+        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-api"/></svg> 添加 API · AI 解析接口</h2>
+        <p class="muted">配置豆包 / DeepSeek / 千问 / ChatGPT 等 OpenAI 兼容接口后，练习答错或背题时遇到无解析题目会自动生成解析并缓存（答对不消耗额度）；密钥仅保存在本机浏览器。若直接双击本地文件打开，部分服务商会因跨域（CORS）拒绝浏览器直连，建议用本地服务或 WebView 打开，或选用允许跨域的接口。</p>
         <div class="field"><label>服务商</label><select id="apiProvider">
           <option value="doubao">豆包（火山方舟）</option>
           <option value="deepseek">DeepSeek</option>
@@ -322,11 +345,6 @@
           <button class="btn danger" id="apiClearBtn">清除配置</button>
           <span class="chip" id="apiStatus">未配置</span>
         </div>
-      </div>
-      <div class="panel span-all">
-        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-library"/></svg> 已添加的自定义题库</h2>
-        <div id="mCustomList"></div>
-        <div class="btn-row"><button class="btn danger" id="mClearCustomBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg> 清空自定义题库</button></div>
       </div>
     </div>
   </section>
