@@ -61,17 +61,18 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 
 ### 界面与适配
 
-- **液态玻璃动态效果**：亮暗双主题，实时边缘折射位移图随指针与时间流动，配合镜面扫光与柔光背景；exe 与 apk 安装图标同款样式。
+- **液态玻璃动态效果**：亮暗双主题，边缘折射位移图 + 镜面扫光 + 柔光背景；提供「自动 / 流畅 / 均衡 / 完整」四档视觉设置，自动档按设备屏幕与实测帧率选档，也可手动固定；exe 与 apk 安装图标同款样式。
 - **全屏适配**：自适应手机、平板与桌面宽度，Android 端兼容状态栏安全区，避免顶部内容被遮挡。
 
 ---
 
 ## 设置入口
 
-顶栏右侧 **齿轮「设置」按钮（音效按钮左边）** 内有两张独立入口卡：
+顶栏右侧 **齿轮「设置」按钮（音效按钮左边）** 提供视觉档位与两张独立入口卡：
 
 | 入口 | 用途 |
 | :--- | :--- |
+| 视觉档位 | 自动 / 流畅 / 均衡 / 完整；自动档按设备性能选，手动选择后固定 |
 | 添加 / 导入题库 | 文字、JSON 或图片识别入库，导出全部题库 ZIP 备份 |
 | 添加 API · AI 解析接口 | 配置接口地址与 Key，测试连通性，一键清除 |
 
@@ -87,10 +88,13 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 
 ## 仓库结构
 
-| 目录 / 文件 | 说明 |
+网页版文件直接位于仓库根目录，即 GitHub Pages 发布内容：
+
+| 文件 | 说明 |
 | :--- | :--- |
-| `ShuaTi-app/` | 网页核心源码（`index.html`、`styles.css`、`app.js`、`data.js`、`english_bank.js`），即 GitHub Pages 发布目录 |
-| `packaging/electron/` | Windows exe 打包工程与液态玻璃图标 |
-| `packaging/android/` | Android apk 打包工程与液态玻璃图标 |
-| `releases/` | 已打包好的 Windows exe 与 Android apk |
-| `README.md` / `.gitignore` | 项目说明与忽略规则 |
+| `index.html` / `styles.css` | 页面结构与液态玻璃样式 |
+| `app.js` | 练习、错题、报告、导入导出、AI 解析与视觉档位逻辑 |
+| `data.js` / `english_bank.js` | 内置题库数据（1670 题） |
+| `README.md` | 使用说明 |
+
+Windows exe 与 Android apk 通过 GitHub Releases（`v1.0.0`）下载，不放在仓库源码目录中。

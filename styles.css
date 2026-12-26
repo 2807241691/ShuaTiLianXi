@@ -51,13 +51,10 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;background:var(-
   0%,100%{transform:translate3d(0,0,0) scale(1)}
   50%{transform:translate3d(2.4vw,-1.8vh,0) scale(1.07)}
 }
-@keyframes lgGlassDrift{
-  0%,100%{background-position:0% 50%}
-  50%{background-position:100% 50%}
-}
+/* 流光统一用 transform 合成动画，避免 background-position 每帧触发重绘 */
 @keyframes lgSheen{
-  0%{background-position:0 0,165% 0,0 0}
-  55%,100%{background-position:0 0,-165% 0,0 0}
+  0%{transform:translate3d(-14%,0,0)}
+  55%,100%{transform:translate3d(14%,0,0)}
 }
 body::before{
   content:"";position:fixed;inset:-4%;z-index:-2;pointer-events:none;animation:lgFlow 18s ease-in-out infinite;
@@ -82,7 +79,7 @@ body::before{
 }
 .topbar,.panel,.glass{
   background-image:linear-gradient(115deg,transparent 14%,var(--lg-sheen) 38%,transparent 58%);
-  background-size:220% 100%;animation:lgGlassDrift 16s ease-in-out infinite;
+  background-size:220% 100%;
 }
 .glass,.panel,.qcard,.action,.subject-card,.chapter-card,.score-card,.wq-card,.result-card{
   position:relative;overflow:hidden;
@@ -92,21 +89,42 @@ body::before{
   box-shadow:var(--shadow),inset 0 1.5px 0 var(--lg-rim),inset 0 -1px 0 var(--lg-rim2);border-radius:var(--radius);
 }
 .qcard::before,.action::before,.subject-card::before,.chapter-card::before,.score-card::before,.result-card::before{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  content:"";position:absolute;inset:0 -20%;pointer-events:none;z-index:0;
   background:radial-gradient(125% 85% at 10% -18%,var(--lg-spec),transparent 56%),
     linear-gradient(118deg,transparent 26%,var(--lg-sheen) 45%,transparent 60%),
     linear-gradient(135deg,var(--shard) 0%,transparent 32%,transparent 76%,var(--shard) 100%);
-  background-size:100% 100%,220% 100%,100% 100%;
   animation:lgSheen 9s ease-in-out infinite;
 }
 .subject-card:nth-child(2n)::before,.chapter-card:nth-child(2n)::before,
 .qcard:nth-child(2n)::before,.action:nth-child(2n)::before{animation-delay:-4.5s}
 .subject-card:nth-child(3n)::before,.chapter-card:nth-child(3n)::before{animation-delay:-2s}
-/* 边缘折射：参考 iOS 26 Liquid Glass 的 feDisplacementMap 方案，Chromium 内核启用，其余自动降级为磨砂玻璃 */
+/* 视觉档位：完整（默认/桌面）保留全元素 SVG 折射；均衡仅顶栏折射；流畅全部磨砂 + 静止背景 */
 html[data-lg="on"] .topbar,html[data-lg="on"] .panel,html[data-lg="on"] .glass,
 html[data-lg="on"] .sheet-drawer,html[data-lg="on"] .qcard,html[data-lg="on"] .subject-card,
 html[data-lg="on"] .chapter-card,html[data-lg="on"] .action{
   backdrop-filter:url(#lg-liquid) blur(var(--glass-blur)) saturate(155%);
+}
+html[data-fx="lite"][data-lg="on"] .topbar,html[data-fx="lite"][data-lg="on"] .panel,
+html[data-fx="lite"][data-lg="on"] .glass,html[data-fx="lite"][data-lg="on"] .sheet-drawer,
+html[data-fx="lite"][data-lg="on"] .qcard,html[data-fx="lite"][data-lg="on"] .subject-card,
+html[data-fx="lite"][data-lg="on"] .chapter-card,html[data-fx="lite"][data-lg="on"] .action,
+html[data-fx="balanced"][data-lg="on"] .panel,html[data-fx="balanced"][data-lg="on"] .glass,
+html[data-fx="balanced"][data-lg="on"] .sheet-drawer,html[data-fx="balanced"][data-lg="on"] .qcard,
+html[data-fx="balanced"][data-lg="on"] .subject-card,html[data-fx="balanced"][data-lg="on"] .chapter-card,
+html[data-fx="balanced"][data-lg="on"] .action{
+  backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+}
+html[data-fx="lite"] body::before{animation:none}
+@media(pointer:coarse),(max-width:640px){
+  html[data-fx="auto"][data-lg="on"] .topbar,html[data-fx="auto"][data-lg="on"] .panel,
+  html[data-fx="auto"][data-lg="on"] .glass,html[data-fx="auto"][data-lg="on"] .sheet-drawer,
+  html[data-fx="auto"][data-lg="on"] .qcard,html[data-fx="auto"][data-lg="on"] .subject-card,
+  html[data-fx="auto"][data-lg="on"] .chapter-card,html[data-fx="auto"][data-lg="on"] .action{
+    backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+    -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);
+  }
+  html[data-fx="auto"] body::before{animation:none}
 }
 .glass>*,.panel>*,.qcard>*,.action>*,.subject-card>*,.chapter-card>*,.score-card>*,.result-card>*{position:relative;z-index:1}
 
@@ -204,6 +222,8 @@ html[data-lg="on"] .chapter-card,html[data-lg="on"] .action{
 .section-title{display:flex;align-items:center;gap:.45rem;font-size:1rem;margin:0 0 .85rem;font-weight:700}
 .section-title .ico{color:var(--primary)}
 .settings-tip{margin:-.35rem 0 .2rem;font-size:.86rem}
+.settings-fx{margin:0 0 var(--gap);padding:.95rem 1rem}
+.settings-fx .settings-tip{margin:.5rem 0 0;font-size:.78rem}
 .action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16.5rem),1fr));gap:.9rem;margin-bottom:1.6rem}
 .action{display:flex;align-items:center;gap:.95rem;text-align:left;width:100%;
   padding:1.05rem 1.2rem;min-height:5.6rem;transition:transform .16s,border-color .16s,box-shadow .16s}

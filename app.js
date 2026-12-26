@@ -259,6 +259,40 @@
     $('themeBtn').onclick = toggleTheme;
   }
 
+  /* ============ 视觉档位：按设备性能自适应，手动选择优先 ============ */
+  const LS_VISUAL = 'quiz_visual_v1';
+  const FX_LEVELS = [
+    { value: 'auto', label: '自动' },
+    { value: 'lite', label: '流畅' },
+    { value: 'balanced', label: '均衡' },
+    { value: 'full', label: '完整' }
+  ];
+  function pickVisual(v) {
+    saveJson(LS_VISUAL, v);
+    setVisual(v);
+    toast('视觉档位：' + (FX_LEVELS.find(x => x.value === v) || {}).label);
+  }
+  function setVisual(level) {
+    document.documentElement.dataset.fx = level;
+    const box = $('fxLevelSeg');
+    if (box) seg(box, FX_LEVELS, level, pickVisual);
+  }
+  function initVisual() {
+    const saved = loadJson(LS_VISUAL, 'auto');
+    setVisual(FX_LEVELS.some(x => x.value === saved) ? saved : 'auto');
+    if (saved !== 'auto' || !(matchMedia('(pointer:coarse)').matches || innerWidth <= 640)) return;
+    // 手机先以流畅起步，实测 30 帧后再决定是否升均衡，避免首屏掉帧
+    let n = 0, first = 0;
+    const cores = navigator.hardwareConcurrency || 0, mem = navigator.deviceMemory || 0;
+    const step = now => {
+      if (!first) first = now;
+      if (++n < 30) { requestAnimationFrame(step); return; }
+      const fps = (n - 1) * 1000 / Math.max(now - first, 1);
+      if (fps >= 55 && (cores >= 6 || mem >= 4)) document.documentElement.dataset.fx = 'balanced';
+    };
+    requestAnimationFrame(step);
+  }
+
   /* ============ 自适应与缩放控制器 ============ */
   const fit = (() => {
     let dprQuery = null, raf = 0;
@@ -387,6 +421,7 @@
   }
   function renderSheetCells(grid, stat, list, idx, cfg) {
     grid.innerHTML = '';
+    const frag = document.createDocumentFragment();
     list.forEach((q, i) => {
       const b = document.createElement('button');
       let cls = 'cell';
@@ -401,8 +436,9 @@
       b.textContent = i + 1;
       b.title = chapterOf(q) + ' · 第 ' + q.no + ' 题';
       b.onclick = () => cfg.onJump(i);
-      grid.appendChild(b);
+      frag.appendChild(b);
     });
+    grid.appendChild(frag);
     stat.textContent = Object.keys(cfg.picked || {}).length + ' / ' + list.length;
   }
   function emptyState(box, main, sub) {
@@ -2024,6 +2060,7 @@
   (function softGlow() {
     let raf = 0;
     document.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
       const el = e.target && e.target.closest
         ? e.target.closest('.action,.subject-card,.chapter-card,.qcard,.panel,.add-bank-bar') : null;
       if (!el) return;
@@ -2036,65 +2073,36 @@
     }, { passive: true });
   })();
 
-  /* 液态玻璃：动态 SDF 位移图 + 指针扰动，参考 shuding/liquid-glass 与 Apple Liquid Glass 折射方案
-     Chromium / Android WebView / Electron 启用实时边缘折射，其余自动降级为磨砂玻璃 */
+  /* 液态玻璃：一次性生成 SDF 边缘折射贴图，流动感由 CSS 合成器动画承担。
+     不在运行时反复更新 feImage，避免移动端每帧重算 feDisplacementMap 掉帧 */
   (function initLiquidGlass() {
     const img = $('lgDispImg');
     if (!img) return;
     try {
       const on = /Chrome|Chromium|Edg/i.test(navigator.userAgent) && CSS.supports('backdrop-filter', 'blur(1px)');
-      const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       const N = 64, c = document.createElement('canvas');
       c.width = c.height = N;
       const ctx = c.getContext('2d'), d = ctx.createImageData(N, N);
-      const pointer = { x: 0, y: 0 };
-      document.addEventListener('pointermove', e => {
-        pointer.x = (e.clientX / Math.max(innerWidth, 1)) * 2 - 1;
-        pointer.y = (e.clientY / Math.max(innerHeight, 1)) * 2 - 1;
-      }, { passive: true });
-
-      function frame(now) {
-        const t = now * 0.001;
-        for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-          const u = x / (N - 1) * 2 - 1, v = y / (N - 1) * 2 - 1;
-          const au = Math.abs(u), av = Math.abs(v);
-          const edge = Math.pow(Math.max(au, av), 6);
-          // 缓慢呼吸波 + 指针附近局部折射增强，让边缘像液体一样持续流动
-          const wave = reduced ? 0 : Math.sin(t * 1.1 + u * 2.4 + v * 1.8) * 0.16
-            + Math.cos(t * 0.73 - u * 1.7 + v * 2.1) * 0.10;
-          const du = u - pointer.x, dv = v - pointer.y;
-          const ripple = reduced ? 0 : Math.exp(-(du * du + dv * dv) * 5) * 0.32;
-          const amp = (1 + wave + ripple) * edge;
-          const nx = -Math.sign(u) * Math.pow(au, 4) * amp;
-          const ny = -Math.sign(v) * Math.pow(av, 4) * amp;
-          const k = (y * N + x) * 4;
-          d.data[k] = Math.round(128 + nx * 127);
-          d.data[k + 1] = Math.round(128 + ny * 127);
-          d.data[k + 2] = 128; d.data[k + 3] = 255;
-        }
-        ctx.putImageData(d, 0, 0);
-        const url = c.toDataURL('image/png');
-        img.setAttribute('href', url);
-        img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const u = x / (N - 1) * 2 - 1, v = y / (N - 1) * 2 - 1;
+        const au = Math.abs(u), av = Math.abs(v), edge = Math.pow(Math.max(au, av), 6);
+        const nx = -Math.sign(u) * Math.pow(au, 4) * edge;
+        const ny = -Math.sign(v) * Math.pow(av, 4) * edge;
+        const k = (y * N + x) * 4;
+        d.data[k] = Math.round(128 + nx * 127);
+        d.data[k + 1] = Math.round(128 + ny * 127);
+        d.data[k + 2] = 128; d.data[k + 3] = 255;
       }
-
-      frame(0);
+      ctx.putImageData(d, 0, 0);
+      const url = c.toDataURL('image/png');
+      img.setAttribute('href', url);
+      img.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', url);
       if (on) document.documentElement.dataset.lg = 'on';
-      if (on && !reduced) {
-        // 节流至约 12fps（移动端 7fps），页面隐藏时暂停，兼顾动态观感与续航
-        const interval = matchMedia('(pointer: coarse)').matches ? 140 : 80;
-        let last = 0, raf = 0;
-        const loop = now => {
-          raf = requestAnimationFrame(loop);
-          if (document.hidden || now - last < interval) return;
-          last = now; frame(now);
-        };
-        raf = requestAnimationFrame(loop);
-      }
     } catch (e) {}
   })();
 
   initTheme();
+  initVisual();
   syncFxButton();
   bind();
   syncManualForm();
