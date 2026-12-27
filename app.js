@@ -28,6 +28,13 @@
     chatgpt: { base: 'https://api.openai.com/v1', model: 'gpt-4o-mini', name: 'ChatGPT' },
     custom: { base: '', model: '', name: '自定义接口' }
   };
+  const APP_VERSION = '1.0.0';
+  const UPDATE_URLS = {
+    web: 'https://2807241691.github.io/ShuaTiLianXi/',
+    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.0/ShuaTiLianXi-Windows-1.0.0.exe',
+    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.0/ShuaTiLianXi-Android-1.0.0.apk',
+    latest: 'https://api.github.com/repos/2807241691/ShuaTiLianXi/releases/latest'
+  };
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
@@ -327,12 +334,48 @@
   })();
 
   /* ============ 视图切换 ============ */
-  const VIEWS = ['home', 'chapter', 'setup', 'quiz', 'result', 'wrong', 'redoPick', 'redo', 'recite', 'fav', 'settings', 'manage', 'api'];
+  const VIEWS = ['home', 'chapter', 'setup', 'quiz', 'result', 'wrong', 'redoPick', 'redo', 'recite', 'fav', 'settings', 'manage', 'api', 'update'];
   const TITLES = {
     home: '刷题练习', chapter: '题库章节', setup: '练习配置',
     quiz: '答题中', result: '练习结果', wrong: '错题本', redoPick: '分题库重做', redo: '错题重做',
-    recite: '背题模式', fav: '收藏夹', settings: '设置', manage: '题库导入与管理', api: '添加 API · AI 解析接口'
+    recite: '背题模式', fav: '收藏夹', settings: '设置', manage: '题库导入与管理', api: '添加 API · AI 解析接口', update: '更新与下载'
   };
+  /* 按端打开外链：Android WebView 用 location.href 交给系统浏览器下载/打开；
+     Electron 用 window.open 触发主进程 shell.openExternal；网页版新标签打开 */
+  function openExternal(url) {
+    const ua = navigator.userAgent || '';
+    if (/QuizApp\/1\.0/i.test(ua)) { location.href = url; return; }
+    let w = null;
+    try { w = window.open(url, '_blank', 'noopener'); } catch (e) {}
+    if (!w) location.href = url;
+  }
+  function currentClient() {
+    const ua = navigator.userAgent || '';
+    if (/QuizApp\/1\.0/i.test(ua)) return 'apk';
+    if (/Electron/i.test(ua)) return 'win';
+    return 'web';
+  }
+  function renderUpdate() {
+    $('updVersion').textContent = 'v' + APP_VERSION;
+    const cur = currentClient();
+    $('updWebTag').hidden = cur !== 'web';
+    $('updWinTag').hidden = cur !== 'win';
+    $('updApkTag').hidden = cur !== 'apk';
+    $('updCheckStatus').textContent = '';
+  }
+  function checkUpdate() {
+    const box = $('updCheckStatus');
+    box.textContent = '检查中…';
+    if (typeof fetch !== 'function') { box.textContent = '当前环境不支持联网检查'; return; }
+    fetch(UPDATE_URLS.latest, { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(d => {
+        const latest = String(d.tag_name || '').replace(/^v/i, '');
+        if (!latest) { box.textContent = '未获取到版本信息'; return; }
+        box.textContent = latest === APP_VERSION ? '已是最新版本' : ('发现新版本 v' + latest + '，点击下方下载');
+      })
+      .catch(() => { box.textContent = '检查失败，请检查网络后重试'; });
+  }
   function show(name) {
     clearAutoNext();
     if (state.redo && state.redo.autoTimer) { clearTimeout(state.redo.autoTimer); state.redo.autoTimer = null; }
@@ -1821,7 +1864,7 @@
       else if (state.view === 'result' || state.view === 'wrong' || state.view === 'redoPick' || state.view === 'redo'
         || state.view === 'fav' || state.view === 'recite' || state.view === 'setup') renderHome();
       else if (state.view === 'chapter' || state.view === 'settings') renderHome();
-      else if (state.view === 'manage' || state.view === 'api') { show('settings'); return; }
+      else if (state.view === 'manage' || state.view === 'api' || state.view === 'update') { show('settings'); return; }
       show('home');
     };
     $('openReportBtn').onclick = () => { state.showReport = !state.showReport; renderHomeReport(); };
@@ -1854,6 +1897,11 @@
     $('settingsBtn').onclick = () => show('settings');
     $('addBankBar').onclick = () => { renderManage(); show('manage'); };
     $('addApiBar').onclick = () => { show('api'); };
+    $('updateBar').onclick = () => { renderUpdate(); show('update'); };
+    $('updWebBtn').onclick = () => openExternal(UPDATE_URLS.web);
+    $('updWinBtn').onclick = () => openExternal(UPDATE_URLS.win);
+    $('updApkBtn').onclick = () => openExternal(UPDATE_URLS.apk);
+    $('updCheckBtn').onclick = checkUpdate;
 
     $('setupShuffle').onclick = () => {
       state.setup.shuffle = !state.setup.shuffle;
