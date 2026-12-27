@@ -1580,8 +1580,10 @@
     return !!(API.key && (API.base || '').trim() && (API.model || '').trim());
   }
   function apiErrorText(e) {
-    const msg = String((e && e.message) || e || '');
+    const msg = String((e && typeof e.message === 'string' && e.message.trim()) || (typeof e === 'string' ? e : '') || '');
     const status = e && e.status;
+    // 已格式化过的错误再次进入时直接原样返回，避免提示文案重复拼接
+    if (status && msg.indexOf('（HTTP ' + status + '）') >= 0) return msg;
     const detail = msg && !/^(Failed to fetch|NetworkError|Load failed|AbortError|timeout)/i.test(msg)
       ? '：' + String(msg).replace(/\s+/g, ' ').slice(0, 180) : '';
     if (status === 401 || status === 403) return '密钥无效或无权访问（HTTP ' + status + '），请检查 API Key、所属项目权限与 IP 白名单' + detail;
@@ -2369,8 +2371,10 @@
         toast('AI 接口连接成功');
       } catch (e) {
         const msg = apiErrorText(e);
-        $('apiStatus').textContent = '连接失败：' + msg;
-        toast('连接失败：' + msg);
+        const at = e && e.status ? '（请求地址：' + ($('apiBase').value.trim().replace(/\/+$/, '') || '未填写') + '）' : '';
+        const line = '连接失败：' + msg + at;
+        $('apiStatus').textContent = line;
+        toast(line);
       }
     };
     $('apiClearBtn').onclick = () => {
