@@ -1,0 +1,30 @@
+# 工作区记忆与内部数据
+.workbuddy/
+
+# 本地打包工程与工具链（体积大，仅发布 releases/ 下的成品）
+packaging/
+
+# 临时验收脚本与截图
+_*.py
+_*.png
+_*.jpg
+_*.json
+_*.txt
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# 日志与压缩包
+*.log
+*.tmp
+*.miora

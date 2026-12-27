@@ -343,7 +343,7 @@
       watchDpr(dpr);
     }
     function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(apply); }
-    window.addEventListener('resize', schedule);
+    window.addEventListener('resize', () => { schedule(); syncBrandTitle(); });
     window.addEventListener('orientationchange', schedule);
     if (window.visualViewport) window.visualViewport.addEventListener('resize', schedule);
     if (window.ResizeObserver) new ResizeObserver(schedule).observe(document.documentElement);
@@ -358,6 +358,7 @@
     quiz: '答题中', result: '练习结果', wrong: '错题本', redoPick: '分题库重做', redo: '错题重做',
     recite: '背题模式', fav: '收藏夹', settings: '设置', manage: '题库导入与管理', api: '添加 API · AI 解析接口', update: '更新与下载'
   };
+  const TITLES_NARROW = { manage: '导入题库', api: 'API 解析', update: '更新与下载' };
   /* 按端打开外链：Android WebView 用 location.href 交给系统浏览器下载/打开；
      Electron 用 window.open 触发主进程 shell.openExternal；网页版新标签打开 */
   function openExternal(url) {
@@ -441,6 +442,11 @@
       })
       .catch(() => { box.textContent = '检查失败，请检查网络后重试'; });
   }
+  function syncBrandTitle() {
+    const name = state.view || 'home';
+    const short = window.innerWidth <= 380 && TITLES_NARROW[name];
+    $('brandText').textContent = short || TITLES[name] || '刷题练习';
+  }
   function show(name) {
     clearAutoNext();
     if (state.redo && state.redo.autoTimer) { clearTimeout(state.redo.autoTimer); state.redo.autoTimer = null; }
@@ -450,7 +456,8 @@
     VIEWS.forEach(v => { $(v + 'View').hidden = v !== name; });
     $('navBack').hidden = name === 'home';
     $('settingsBtn').hidden = name === 'quiz';
-    $('brandText').textContent = TITLES[name] || '刷题练习';
+    $('brandTitle').classList.toggle('sub-mode', ['settings', 'manage', 'api', 'update'].includes(name));
+    syncBrandTitle();
     document.title = (TITLES[name] || '刷题练习') + ' · 刷题练习';
     window.scrollTo(0, 0);
     fit.schedule();

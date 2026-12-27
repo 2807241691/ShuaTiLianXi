@@ -53,7 +53,7 @@
 
 <div id="app">
   <header class="topbar">
-    <button class="icon-btn" id="navBack" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-left"/></svg> 返回</button>
+    <button class="icon-btn nav-back" id="navBack" title="返回上一级" aria-label="返回" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-left"/></svg><span class="back-label">返回</span></button>
     <div class="brand" id="brandTitle"><span class="brand-mark"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-open"/></svg></span><span id="brandText">刷题练习</span></div>
     <span class="spacer"></span>
     <span class="chip" id="wrongBadge" hidden><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book-mark"/></svg> 错题 0</span>
@@ -263,8 +263,7 @@
 
   <!-- 设置入口 -->
   <section id="settingsView" class="view page" hidden>
-    <h2 class="section-title">设置</h2>
-    <p class="muted settings-tip">管理题库、配置 AI 解析接口、视觉档位与各端更新；导入内容与密钥仅保存在本机。</p>
+    <p class="muted settings-intro">管理题库、配置 AI 解析接口、视觉档位与各端更新；导入内容与密钥仅保存在本机。</p>
     <div class="panel settings-fx">
       <div class="field"><label>视觉档位</label><div class="seg" id="fxLevelSeg"></div>
       <p class="muted settings-tip">自动按设备性能选档（手机流畅/均衡、电脑完整）；手动选择后固定，不再自动调整。</p></div>
@@ -276,6 +275,7 @@
 
   <!-- 题库导入与管理 -->
   <section id="manageView" class="view page" hidden>
+    <p class="muted settings-intro">文字、JSON 或图片识别入库，支持按题库导出文件夹备份；题库仅保存在本机。</p>
     <div class="manage-bar">
       <button class="btn primary" id="mQuickImportBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"/></svg> 导入题库</button>
       <button class="btn" id="mQuickAddBtn"><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pencil-square"/></svg> 添加题目</button>
@@ -330,8 +330,11 @@
   <section id="apiView" class="view page" hidden>
     <div class="manage-grid">
       <div class="panel span-all" id="apiConfigPanel">
-        <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-api"/></svg> 添加 API · AI 解析接口</h2>
-        <p class="muted">配置豆包 / DeepSeek / 千问 / Kimi / 智谱 / 硅基流动等 OpenAI 兼容接口后，练习答错或背题时遇到无解析题目会自动生成解析并缓存（答对不消耗额度）；密钥仅保存在本机浏览器。选择「自定义 OpenAI 兼容」时，只需粘贴 API Key 即可自动识别服务商、补全 Base URL 与模型名称，模型列表也可下拉选择；也可点「检测并补全」重新识别。部分接口因浏览器跨域（CORS）限制无法读取模型列表时，会用最小对话请求验证并填入推荐模型，可手动修改。豆包（火山方舟）需先在控制台「开通管理」开通目标模型服务，再在 API Key 管理创建 Key；模型名填已开通模型的 Model ID（如 doubao-seed-2-0-mini-260428）或推理接入点 ep-xxx，不要填中文模型名。</p>
+        <p class="muted settings-intro">配置 OpenAI 兼容接口后，答错或背题遇到无解析题目会自动生成解析并缓存（答对不消耗额度）；密钥仅保存在本机。</p>
+        <details class="help-details">
+          <summary>配置说明与常见问题</summary>
+          <p class="muted">支持豆包 / DeepSeek / 千问 / Kimi / 智谱 / 硅基流动等接口。选「自定义 OpenAI 兼容」后只粘贴 API Key，即可自动识别服务商并补全 Base URL 与模型名；也可点「检测并补全」重新识别，模型名支持下拉选择。部分接口受浏览器跨域（CORS）限制读不到模型列表时，会用最小对话请求验证并填入推荐模型，可手动修改。豆包（火山方舟）需先在控制台「开通管理」开通目标模型，再在 API Key 管理创建 Key；模型名填已开通模型的 Model ID（如 doubao-seed-2-0-mini-260428）或推理接入点 ep-xxx，不要填中文模型名。</p>
+        </details>
         <div class="field"><label>服务商</label><select id="apiProvider">
           <option value="doubao">豆包（火山方舟）</option>
           <option value="deepseek">DeepSeek</option>
@@ -365,12 +368,13 @@
 
   <!-- 更新与下载（三端通用） -->
   <section id="updateView" class="view page" hidden>
-    <h2 class="section-title">更新与下载</h2>
+    <p class="muted settings-intro">网页版打开即最新；Windows 与 Android 发现新版会自动提示并下载对应安装包，覆盖安装后数据保留。</p>
     <div class="panel settings-fx">
-      <div class="field"><label>当前版本</label>
-        <div class="btn-row"><span class="chip" id="updVersion">v1.0.3</span><button class="btn" id="updCheckBtn">检查最新版本</button><span class="chip" id="updCheckStatus"></span></div>
+      <div class="upd-head">
+        <div class="upd-ver"><span class="muted">当前版本</span><span class="chip strong" id="updVersion">v1.0.3</span></div>
+        <button class="btn primary" id="updCheckBtn">检查最新版本</button>
       </div>
-      <p class="muted settings-tip">网页在线版始终为最新版本，打开即最新；Windows 电脑版和 Android 手机版点「检查最新版本」时，如发现新版会弹出更新提示并下载对应安装包。覆盖安装后题库、错题、统计与 API 配置保留；从旧版升级到本版需重填一次 API。</p>
+      <div class="upd-status" id="updCheckStatus"></div>
     </div>
     <button class="add-bank-bar" id="updWebBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="bar-copy"><b>网页在线版 <span class="chip" id="updWebTag" hidden>当前使用</span></b><small>打开在线刷题页面，无需安装，手机与电脑浏览器均可使用</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     <button class="add-bank-bar" id="updWinBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span><span class="bar-copy"><b>Windows 电脑版（.exe） <span class="chip" id="updWinTag" hidden>当前使用</span></b><small>点击下载便携版 exe，下载后直接双击运行，无需安装</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
