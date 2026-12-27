@@ -585,6 +585,8 @@ html[data-fx="lite"] body::before{animation:none}
 .modal-card h3{margin:0 0 .5rem;font-size:1.1rem}
 .modal-card p{margin:0;font-size:.86rem;line-height:1.65}
 .modal-actions{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.2rem}
+.update-notes{margin-top:.6rem;max-height:8rem;overflow:auto;white-space:pre-line}
+#updateMask{z-index:72}
 .toast{position:fixed;left:50%;bottom:1.5rem;transform:translateX(-50%) translateY(12px);
   z-index:99;padding:.55rem 1.1rem;border-radius:999px;background:var(--ink);color:var(--bg);
   font-size:.85rem;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}

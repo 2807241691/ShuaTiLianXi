@@ -14,20 +14,20 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 
 | 设备 | 获取方式 | 使用说明 |
 | :--- | :--- | :--- |
-| **Windows 电脑** | [下载 exe](https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.2/ShuaTiLianXi-Windows-1.0.2.exe) | 双击直接运行，单文件便携版，无需安装 |
-| **Android 手机** | [下载 apk](https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.2/ShuaTiLianXi-Android-1.0.2.apk) | 下载后点开安装（需允许「安装未知来源应用」） |
+| **Windows 电脑** | [下载 exe](https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.3/ShuaTiLianXi-Windows-1.0.3.exe) | 双击直接运行，单文件便携版，无需安装 |
+| **Android 手机** | [下载 apk](https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.3/ShuaTiLianXi-Android-1.0.3.apk) | 下载后点开安装（需允许「安装未知来源应用」） |
 | **浏览器 / 网页版** | [在线使用](https://2807241691.github.io/ShuaTiLianXi/) | 打开即练，无需下载或安装 |
 
 > 三个版本共用同一套题库与功能；网页版只能在线使用，不提供网页文件下载。
 >
-> 当前版本 **v1.0.2**：新增「设置 → 更新与下载 · 各端地址」，三端均可查看版本、检查最新版本并一键打开网页版或下载安装包。
+> 当前版本 **v1.0.3**：① 自定义 OpenAI 兼容接口只需粘贴 API Key，即可自动识别服务商、补全 Base URL 与模型名称；② 新增「设置 → 更新与下载 · 各端地址」，网页在线版始终为最新版本（点「检查最新版本」直接显示已是最新，不弹窗）；Windows exe 与 Android apk 每次打开会自动联网检查，若发现新 Release 会自动弹出更新窗口，点「立即下载更新」即可一键下载当前端最新安装包（也可在设置中手动点「检查最新版本」），覆盖安装后数据保留。
 
 ## 地址一览
 
 - 仓库地址：https://github.com/2807241691/ShuaTiLianXi
 - 网页在线使用：https://2807241691.github.io/ShuaTiLianXi/
-- Windows exe 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.2/ShuaTiLianXi-Windows-1.0.2.exe
-- Android apk 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.2/ShuaTiLianXi-Android-1.0.2.apk
+- Windows exe 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.3/ShuaTiLianXi-Windows-1.0.3.exe
+- Android apk 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.3/ShuaTiLianXi-Android-1.0.3.apk
 
 ---
 
@@ -77,7 +77,7 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 | 视觉档位 | 自动 / 流畅 / 均衡 / 完整；自动档按设备性能选，手动选择后固定 |
 | 添加 / 导入题库 | 文字、JSON 或图片识别入库，导出全部题库 ZIP 备份 |
 | 添加 API · AI 解析接口 | 只填 Key 自动识别 Base URL 与模型名（也可点「检测并补全」重测），测试连通性，一键清除 |
-| 更新与下载 · 各端地址 | 查看当前版本、检查最新版本，一键打开网页版或下载 exe / apk |
+| 更新与下载 · 各端地址 | 网页版显示已是最新；exe / apk 检查到新版本弹窗并一键下载对应端最新安装包 |
 
 练习配置页仅保留「题库」与「章节范围」两项，不设「全部科目」与题型筛选。
 
@@ -100,4 +100,4 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 | `data.js` / `english_bank.js` | 内置题库数据（1670 题） |
 | `README.md` | 使用说明 |
 
-Windows exe 与 Android apk 通过 GitHub Releases（`v1.0.2`）下载，不放在仓库源码目录中。
+Windows exe 与 Android apk 通过 GitHub Releases（`v1.0.3`）下载，不放在仓库源码目录中。

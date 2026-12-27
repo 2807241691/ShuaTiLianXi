@@ -46,11 +46,11 @@
     custom: []
   };
   const API_PROBE_ORDER = ['deepseek', 'qwen', 'doubao', 'moonshot', 'glm', 'siliconflow', 'chatgpt', 'openrouter', 'groq'];
-  const APP_VERSION = '1.0.2';
+  const APP_VERSION = '1.0.3';
   const UPDATE_URLS = {
     web: 'https://2807241691.github.io/ShuaTiLianXi/',
-    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.2/ShuaTiLianXi-Windows-1.0.2.exe',
-    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.2/ShuaTiLianXi-Android-1.0.2.apk',
+    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.3/ShuaTiLianXi-Windows-1.0.3.exe',
+    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.3/ShuaTiLianXi-Android-1.0.3.apk',
     latest: 'https://api.github.com/repos/2807241691/ShuaTiLianXi/releases/latest'
   };
 
@@ -381,8 +381,53 @@
     $('updApkTag').hidden = cur !== 'apk';
     $('updCheckStatus').textContent = '';
   }
+  function versionNewer(remote, local) {
+    const parts = s => String(s || '').replace(/^v/i, '').split(/[.-]/).map(x => parseInt(x, 10) || 0);
+    const a = parts(remote), b = parts(local);
+    for (let i = 0; i < Math.max(a.length, b.length); i++) {
+      if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+    }
+    return false;
+  }
+  function releaseAssetUrl(d, kind) {
+    const assets = Array.isArray(d && d.assets) ? d.assets : [];
+    const re = kind === 'win' ? /windows.*\.exe$/i : /android.*\.apk$/i;
+    const hit = assets.find(a => re.test(a.name || '') && a.browser_download_url);
+    return (hit && hit.browser_download_url) || UPDATE_URLS[kind];
+  }
+  let pendingUpdate = null;
+  function showUpdateModal(latest, d) {
+    const cur = currentClient();
+    const label = cur === 'win' ? 'Windows 电脑版' : 'Android 手机版';
+    pendingUpdate = { version: latest, url: releaseAssetUrl(d, cur), kind: cur };
+    $('updateModalTitle').textContent = '发现新版本 v' + latest;
+    $('updateModalDesc').textContent = '当前版本 v' + APP_VERSION + ' → 新版本 v' + latest +
+      '。点「立即下载更新」将打开浏览器下载最新 ' + label + ' 安装包，下载完成后覆盖安装即可，题库、错题、统计与 API 配置均会保留。';
+    const notes = String((d && d.body) || '').trim().replace(/\r/g, '').slice(0, 400);
+    $('updateModalNotes').textContent = notes ? '更新说明：\n' + notes : '';
+    $('updateMask').hidden = false;
+  }
+  function closeUpdateModal() { $('updateMask').hidden = true; }
+  // 启动自动检查：仅 exe / apk，发现新版本直接弹窗；网络失败静默忽略，不打扰使用
+  function autoCheckUpdateOnLaunch() {
+    const cur = currentClient();
+    if (cur === 'web' || typeof fetch !== 'function') return;
+    fetch(UPDATE_URLS.latest, { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(d => {
+        const latest = String(d.tag_name || '').replace(/^v/i, '');
+        if (latest && versionNewer(latest, APP_VERSION)) {
+          $('updCheckStatus').textContent = '发现新版本 v' + latest + '，已弹出更新提示';
+          showUpdateModal(latest, d);
+        }
+      })
+      .catch(() => {});
+  }
   function checkUpdate() {
     const box = $('updCheckStatus');
+    const cur = currentClient();
+    // 网页版直接部署仓库根目录，打开即最新版，无需也不应弹出安装包更新
+    if (cur === 'web') { box.textContent = '网页版已是最新版本'; return; }
     box.textContent = '检查中…';
     if (typeof fetch !== 'function') { box.textContent = '当前环境不支持联网检查'; return; }
     fetch(UPDATE_URLS.latest, { cache: 'no-store' })
@@ -390,7 +435,9 @@
       .then(d => {
         const latest = String(d.tag_name || '').replace(/^v/i, '');
         if (!latest) { box.textContent = '未获取到版本信息'; return; }
-        box.textContent = latest === APP_VERSION ? '已是最新版本' : ('发现新版本 v' + latest + '，点击下方下载');
+        if (!versionNewer(latest, APP_VERSION)) { box.textContent = '已是最新版本'; return; }
+        box.textContent = '发现新版本 v' + latest + '，已弹出更新提示';
+        showUpdateModal(latest, d);
       })
       .catch(() => { box.textContent = '检查失败，请检查网络后重试'; });
   }
@@ -2115,6 +2162,16 @@
     $('updWinBtn').onclick = () => openExternal(UPDATE_URLS.win);
     $('updApkBtn').onclick = () => openExternal(UPDATE_URLS.apk);
     $('updCheckBtn').onclick = checkUpdate;
+    $('updLaterBtn').onclick = closeUpdateModal;
+    $('updNowBtn').onclick = () => {
+      if (!pendingUpdate) { closeUpdateModal(); return; }
+      const target = pendingUpdate;
+      closeUpdateModal();
+      openExternal(target.url);
+      $('updCheckStatus').textContent = '已打开浏览器下载 v' + target.version + ' 安装包，下载完成后覆盖安装';
+      toast('已开始下载最新版本，按提示覆盖安装即可');
+    };
+    $('updateMask').addEventListener('click', e => { if (e.target === $('updateMask')) closeUpdateModal(); });
 
     $('setupShuffle').onclick = () => {
       state.setup.shuffle = !state.setup.shuffle;
@@ -2386,4 +2443,5 @@
   fillApiForm();
   renderHome();
   checkResume();
+  autoCheckUpdateOnLaunch();
 })();

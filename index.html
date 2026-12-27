@@ -368,9 +368,9 @@
     <h2 class="section-title">更新与下载</h2>
     <div class="panel settings-fx">
       <div class="field"><label>当前版本</label>
-        <div class="btn-row"><span class="chip" id="updVersion">v1.0.2</span><button class="btn" id="updCheckBtn">检查最新版本</button><span class="chip" id="updCheckStatus"></span></div>
+        <div class="btn-row"><span class="chip" id="updVersion">v1.0.3</span><button class="btn" id="updCheckBtn">检查最新版本</button><span class="chip" id="updCheckStatus"></span></div>
       </div>
-      <p class="muted settings-tip">三个端均为同一版本，点击对应卡片即可直接打开或下载。覆盖安装后题库、错题、统计与 API 配置保留；从旧版升级到本版需重填一次 API。</p>
+      <p class="muted settings-tip">网页在线版始终为最新版本，打开即最新；Windows 电脑版和 Android 手机版点「检查最新版本」时，如发现新版会弹出更新提示并下载对应安装包。覆盖安装后题库、错题、统计与 API 配置保留；从旧版升级到本版需重填一次 API。</p>
     </div>
     <button class="add-bank-bar" id="updWebBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="bar-copy"><b>网页在线版 <span class="chip" id="updWebTag" hidden>当前使用</span></b><small>打开在线刷题页面，无需安装，手机与电脑浏览器均可使用</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     <button class="add-bank-bar" id="updWinBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span><span class="bar-copy"><b>Windows 电脑版（.exe） <span class="chip" id="updWinTag" hidden>当前使用</span></b><small>点击下载便携版 exe，下载后直接双击运行，无需安装</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
@@ -399,6 +399,19 @@
       <div class="modal-actions">
         <button class="btn" id="resumeRestartBtn">重新开始</button>
         <button class="btn primary" id="resumeContinueBtn">继续上次进度</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新版本更新弹窗（仅 Windows / Android 端） -->
+  <div class="modal-mask" id="updateMask" hidden>
+    <div class="modal-card glass" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+      <h3 id="updateModalTitle">发现新版本</h3>
+      <p id="updateModalDesc" class="muted"></p>
+      <p id="updateModalNotes" class="muted update-notes"></p>
+      <div class="modal-actions">
+        <button class="btn" id="updLaterBtn">稍后再说</button>
+        <button class="btn primary" id="updNowBtn">立即下载更新</button>
       </div>
     </div>
   </div>
