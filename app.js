@@ -1,6 +1,34 @@
 (function () {
   'use strict';
 
+  // APK 原生快照：只在 localStorage 为空（换端口/覆盖安装被隔离）时恢复，避免覆盖现有数据
+  const SNAP_KEYS = ['mks_custom_banks_v1', 'quiz_wrong_v1', 'quiz_history_v1', 'quiz_fav_v1',
+    'quiz_qlog_v1', 'quiz_api_v1', 'quiz_ai_explain_v1', 'quiz_last_exam_v1', 'quiz_session_v1',
+    'quiz_theme', 'quiz_shuffle_v1', 'quiz_instant_v1', 'quiz_autonext_v1', 'quiz_fx_v1', 'quiz_visual_v1'];
+  try {
+    if (window.QuizFx && window.QuizFx.loadSnapshot && SNAP_KEYS.every(k => localStorage.getItem(k) == null)) {
+      const snap = JSON.parse(window.QuizFx.loadSnapshot() || '{}');
+      if (snap && typeof snap === 'object') {
+        for (const k of SNAP_KEYS) {
+          if (snap[k] == null) localStorage.removeItem(k);
+          else localStorage.setItem(k, snap[k]);
+        }
+      }
+    }
+  } catch (e) {}
+  let snapTimer = null;
+  function scheduleNativeSnapshot() {
+    if (!window.QuizFx || !window.QuizFx.saveSnapshot) return;
+    clearTimeout(snapTimer);
+    snapTimer = setTimeout(() => {
+      try {
+        const snap = {};
+        for (const k of SNAP_KEYS) snap[k] = localStorage.getItem(k);
+        window.QuizFx.saveSnapshot(JSON.stringify(snap));
+      } catch (e) {}
+    }, 300);
+  }
+
   const LS_CUSTOM = 'mks_custom_banks_v1';
   const LS_WRONG = 'quiz_wrong_v1';
   const LS_HISTORY = 'quiz_history_v1';
@@ -68,6 +96,7 @@
   }
   function saveJson(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    scheduleNativeSnapshot();
   }
 
   let CUSTOM = loadJson(LS_CUSTOM, []).map(normalizeQ).filter(Boolean);
@@ -266,7 +295,7 @@
     const btn = $('themeBtn');
     const label = theme === 'dark' ? '切换到亮色主题' : '切换到暗色主题';
     btn.setAttribute('aria-label', label); btn.setAttribute('title', label);
-    if (remember) { try { localStorage.setItem(LS_THEME, theme); } catch (e) {} }
+    if (remember) { try { localStorage.setItem(LS_THEME, theme); } catch (e) {} scheduleNativeSnapshot(); }
   }
   function toggleTheme() {
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
@@ -2094,7 +2123,7 @@
       reveal: q.reveal, deadline: q.deadline, savedAt: Date.now()
     });
   }
-  function clearSession() { localStorage.removeItem(LS_SESSION); }
+  function clearSession() { localStorage.removeItem(LS_SESSION); scheduleNativeSnapshot(); }
   function checkResume() {
     const s = loadJson(LS_SESSION, null);
     if (!s || !Array.isArray(s.ids) || !s.ids.length) return;
