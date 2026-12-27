@@ -22,7 +22,7 @@
   const ENG_CHAPTERS = window.ENG_CHAPTERS || ['单词匹配', '常用短语', '汉译英', '英译汉', '完型填空', '选词填空'];
   const SUBJECT_ALIAS = { '马原': MARX };
   const API_PRESETS = {
-    doubao: { base: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-seed-2-0-mini-260428LTS', name: '豆包' },
+    doubao: { base: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-seed-2-0-mini-260428', name: '豆包' },
     deepseek: { base: 'https://api.deepseek.com/v1', model: 'deepseek-chat', name: 'DeepSeek' },
     qwen: { base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus', name: '通义千问' },
     chatgpt: { base: 'https://api.openai.com/v1', model: 'gpt-4o-mini', name: 'ChatGPT' },
@@ -34,7 +34,7 @@
     custom: { base: '', model: '', name: '自定义接口' }
   };
   const API_MODEL_PRESETS = {
-    doubao: ['doubao-seed-2-0-mini-260428LTS', 'doubao-seed-2-0-lite-260428LTS', 'doubao-seed-2-1-lite-260915', 'doubao-seed-2-1-pro-260915', 'doubao-seed-2-2-turbo-261215'],
+    doubao: ['doubao-seed-2-0-mini-260428', 'doubao-seed-2-0-lite-260428', 'doubao-seed-2-1-lite-260915', 'doubao-seed-2-1-pro-260915', 'doubao-seed-2-2-turbo-261215'],
     deepseek: ['deepseek-chat', 'deepseek-reasoner'],
     qwen: ['qwen-plus', 'qwen-turbo', 'qwen-max'],
     chatgpt: ['gpt-4o-mini', 'gpt-4o'],
@@ -1582,8 +1582,13 @@
   function apiErrorText(e) {
     const msg = String((e && e.message) || e || '');
     const status = e && e.status;
-    if (status === 401 || status === 403) return '密钥无效或无权访问（HTTP ' + status + '），请检查 API Key';
-    if (status === 404) return '接口或模型不存在（HTTP 404），Base URL 填 https://ark.cn-beijing.volces.com/api/v3，模型名请到方舟控制台复制 Model ID 或推理接入点 ep-xxx';
+    const detail = msg && !/^(Failed to fetch|NetworkError|Load failed|AbortError|timeout)/i.test(msg)
+      ? '：' + String(msg).replace(/\s+/g, ' ').slice(0, 180) : '';
+    if (status === 401 || status === 403) return '密钥无效或无权访问（HTTP ' + status + '），请检查 API Key、所属项目权限与 IP 白名单' + detail;
+    if (status === 404) {
+      if (/ModelNotOpen|not activated|开通/i.test(msg)) return '该模型尚未开通（HTTP 404），请先到火山方舟控制台「开通管理」开通对应模型服务';
+      return '接口或模型不存在（HTTP 404），Base URL 填 https://ark.cn-beijing.volces.com/api/v3，模型名请到方舟控制台复制 Model ID 或推理接入点 ep-xxx' + detail;
+    }
     if (status === 429) return '请求过于频繁或额度不足（HTTP 429），稍后再试';
     if (status >= 500) return '服务商暂时不可用（HTTP ' + status + '）';
     if (/Failed to fetch|NetworkError|Load failed|AbortError|timeout/i.test(msg)) {
@@ -1660,7 +1665,7 @@
     setModelOptions(remoteModels && remoteModels.scope === scope ? remoteModels.list : (API_MODEL_PRESETS[prov] || []));
   }
   function pickRecommendedModel(prov, ids) {
-    const clean = (ids || []).filter(id => !/(embed|whisper|tts|dall-e|moderation|rerank|audio|image|transcribe)/i.test(id));
+    const clean = (ids || []).filter(id => !/(embed|whisper|tts|dall-e|moderation|rerank|audio|image|transcribe|seedance|seedream|seed3d|hitem3d|hyper3d|character|translation|smart-router)/i.test(id));
     const pool = clean.length ? clean : (ids || []);
     const pref = {
       doubao: [/mini/i, /lite/i, /turbo/i],
@@ -1735,6 +1740,8 @@
     const push = (...ids) => ids.forEach(id => {
       if (API_PRESETS[id] && order.indexOf(id) < 0) order.push(id);
     });
+    // 火山方舟新 Key 以 ark- 开头，专属前缀只探测方舟，避免把 Key 发往别家导致误报 401
+    if (/^ark-/i.test(key)) return ['doubao'];
     if (/^sk-or-v1-/i.test(key)) push('openrouter');
     if (/^gsk_/i.test(key)) push('groq');
     if (/^sk-proj-|^sk-svcacct-/i.test(key)) push('chatgpt');
@@ -1796,7 +1803,7 @@
       const p = API_PRESETS[id];
       const r = await probeChatAuth(p.base, key, p.model);
       if (r.ok) return { id, ids: [], model: p.model, via: 'chat' };
-      if (r.status === 404 && /(model|模型)/i.test(r.detail)) return { id, ids: [], model: '', via: 'model-missing' };
+      if (r.status === 404 && /(model|模型)/i.test(r.detail)) return { id, ids: [], model: p.model, via: 'model-missing' };
     }
     const authErr = results.find(r => r.status === 401 || r.status === 403);
     return { error: authErr ? apiErrorText(authErr) : '' };
@@ -1840,8 +1847,8 @@
   function fillApiForm() {
     $('apiProvider').value = API.provider || 'doubao';
     const p = API_PRESETS[$('apiProvider').value] || API_PRESETS.doubao;
-    // 旧预设 doubao-1.5-lite-32k 已下线，自动迁移到当前 LTS 模型，避免老配置继续报 404
-    if ($('apiProvider').value === 'doubao' && /^doubao-1\.5-/i.test((API.model || '').trim())) {
+    // 旧预设 doubao-1.5-* 与带 LTS 后缀的旧模型已下线，自动迁移到当前有效 Model ID
+    if ($('apiProvider').value === 'doubao' && /^doubao-1\.5-|^doubao-seed-2-0-(mini|lite)-260428LTS$/i.test((API.model || '').trim())) {
       API.model = p.model;
       saveJson(LS_API, API);
     }
