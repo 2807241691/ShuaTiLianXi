@@ -22,12 +22,30 @@
   const ENG_CHAPTERS = window.ENG_CHAPTERS || ['单词匹配', '常用短语', '汉译英', '英译汉', '完型填空', '选词填空'];
   const SUBJECT_ALIAS = { '马原': MARX };
   const API_PRESETS = {
-    doubao: { base: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-1.5-lite-32k', name: '豆包' },
+    doubao: { base: 'https://ark.cn-beijing.volces.com/api/v3', model: 'doubao-seed-2-0-mini-260428LTS', name: '豆包' },
     deepseek: { base: 'https://api.deepseek.com/v1', model: 'deepseek-chat', name: 'DeepSeek' },
     qwen: { base: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus', name: '通义千问' },
     chatgpt: { base: 'https://api.openai.com/v1', model: 'gpt-4o-mini', name: 'ChatGPT' },
+    moonshot: { base: 'https://api.moonshot.cn/v1', model: 'moonshot-v1-8k', name: 'Kimi（月之暗面）' },
+    glm: { base: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash', name: '智谱 GLM' },
+    siliconflow: { base: 'https://api.siliconflow.cn/v1', model: 'Qwen/Qwen2.5-7B-Instruct', name: '硅基流动' },
+    openrouter: { base: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini', name: 'OpenRouter' },
+    groq: { base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', name: 'Groq' },
     custom: { base: '', model: '', name: '自定义接口' }
   };
+  const API_MODEL_PRESETS = {
+    doubao: ['doubao-seed-2-0-mini-260428LTS', 'doubao-seed-2-0-lite-260428LTS', 'doubao-seed-2-1-lite-260915', 'doubao-seed-2-1-pro-260915', 'doubao-seed-2-2-turbo-261215'],
+    deepseek: ['deepseek-chat', 'deepseek-reasoner'],
+    qwen: ['qwen-plus', 'qwen-turbo', 'qwen-max'],
+    chatgpt: ['gpt-4o-mini', 'gpt-4o'],
+    moonshot: ['moonshot-v1-8k', 'moonshot-v1-32k', 'moonshot-v1-128k'],
+    glm: ['glm-4-flash', 'glm-4-plus', 'glm-4-air'],
+    siliconflow: ['Qwen/Qwen2.5-7B-Instruct', 'deepseek-ai/DeepSeek-V3', 'THUDM/GLM-4-9B-Chat'],
+    openrouter: ['openai/gpt-4o-mini', 'deepseek/deepseek-chat', 'qwen/qwen-plus'],
+    groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
+    custom: []
+  };
+  const API_PROBE_ORDER = ['deepseek', 'qwen', 'doubao', 'moonshot', 'glm', 'siliconflow', 'chatgpt', 'openrouter', 'groq'];
   const APP_VERSION = '1.0.2';
   const UPDATE_URLS = {
     web: 'https://2807241691.github.io/ShuaTiLianXi/',
@@ -1518,11 +1536,11 @@
     const msg = String((e && e.message) || e || '');
     const status = e && e.status;
     if (status === 401 || status === 403) return '密钥无效或无权访问（HTTP ' + status + '），请检查 API Key';
-    if (status === 404) return '接口或模型不存在（HTTP 404），请检查 Base URL 与模型名称';
+    if (status === 404) return '接口或模型不存在（HTTP 404），Base URL 填 https://ark.cn-beijing.volces.com/api/v3，模型名请到方舟控制台复制 Model ID 或推理接入点 ep-xxx';
     if (status === 429) return '请求过于频繁或额度不足（HTTP 429），稍后再试';
     if (status >= 500) return '服务商暂时不可用（HTTP ' + status + '）';
     if (/Failed to fetch|NetworkError|Load failed|AbortError|timeout/i.test(msg)) {
-      return '网络不通或浏览器跨域（CORS）拦截，请检查网络并用本地服务 / WebView 打开';
+      return '网络不可达或请求超时：请确认本机能直连该接口域名（如 api.openai.com 在境内通常不可直连），或改用国内兼容接口';
     }
     return msg || '未知错误';
   }
@@ -1533,7 +1551,7 @@
     if (!/^https?:\/\//i.test(base)) throw new Error('API Base URL 必须以 http:// 或 https:// 开头');
     if (!(API.model || '').trim()) throw new Error('尚未填写模型名称');
     const url = base.endsWith('/chat/completions') ? base : base + '/chat/completions';
-    const body = Object.assign({ model: API.model.trim(), messages, temperature: 0.2 }, extra || {});
+    const body = Object.assign({ model: API.model.trim(), messages }, extra || {});
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 25000) : null;
     let res;
@@ -1583,15 +1601,210 @@
     }).finally(() => { delete AI_PENDING[q.id]; });
     return AI_PENDING[q.id];
   }
+  let remoteModels = null;
+  let lastModelErr = '';
+  function setModelOptions(list) {
+    const dl = $('apiModelList');
+    if (dl) dl.innerHTML = (list || []).map(m => '<option value="' + esc(m) + '"></option>').join('');
+  }
+  function refreshModelOptions() {
+    const prov = $('apiProvider').value;
+    const scope = prov + '|' + $('apiBase').value.trim().replace(/\/+$/, '');
+    setModelOptions(remoteModels && remoteModels.scope === scope ? remoteModels.list : (API_MODEL_PRESETS[prov] || []));
+  }
+  function pickRecommendedModel(prov, ids) {
+    const clean = (ids || []).filter(id => !/(embed|whisper|tts|dall-e|moderation|rerank|audio|image|transcribe)/i.test(id));
+    const pool = clean.length ? clean : (ids || []);
+    const pref = {
+      doubao: [/mini/i, /lite/i, /turbo/i],
+      deepseek: [/^deepseek-chat$/],
+      qwen: [/^qwen-plus$/],
+      chatgpt: [/gpt-4o-mini/i],
+      moonshot: [/^moonshot-v1-8k$/],
+      glm: [/^glm-4-flash$/],
+      siliconflow: [/Qwen2\.5-7B-Instruct/i, /DeepSeek-V3/i],
+      openrouter: [/openai\/gpt-4o-mini/i],
+      groq: [/llama-3\.3-70b-versatile/i]
+    }[prov] || [];
+    for (const re of pref) {
+      const hit = pool.find(id => re.test(id));
+      if (hit) return hit;
+    }
+    return pool[0] || '';
+  }
+  async function fetchModelList(silent) {
+    const base = $('apiBase').value.trim().replace(/\/+$/, '').replace(/\/chat\/completions$/i, '');
+    const key = $('apiKey').value.trim();
+    const box = $('apiStatus');
+    lastModelErr = '';
+    if (!/^https?:\/\//i.test(base)) {
+      lastModelErr = '请先填写正确的 API Base URL';
+      if (!silent) { box.textContent = lastModelErr; toast(lastModelErr); }
+      return null;
+    }
+    if (!key) {
+      lastModelErr = '请先填写 API Key';
+      if (!silent) { box.textContent = lastModelErr; toast(lastModelErr); }
+      return null;
+    }
+    if (!silent) box.textContent = '读取模型列表…';
+    const url = base.endsWith('/models') ? base : base + '/models';
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 15000) : null;
+    try {
+      const res = await fetch(url, {
+        headers: { 'Authorization': 'Bearer ' + key },
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok) {
+        let detail = '';
+        try { const j = await res.json(); detail = (j.error && j.error.message) || j.message || ''; } catch (_) {}
+        throw new Error(apiErrorText({ status: res.status, message: detail }));
+      }
+      const j = await res.json();
+      const arr = Array.isArray(j.data) ? j.data : (Array.isArray(j.models) ? j.models : []);
+      const ids = [...new Set(arr.map(m => typeof m === 'string' ? m : (m && (m.id || m.name || m.model)))
+        .filter(x => typeof x === 'string' && x.trim()))];
+      if (!ids.length) throw new Error('接口未返回模型列表');
+      remoteModels = { scope: $('apiProvider').value + '|' + $('apiBase').value.trim().replace(/\/+$/, ''), list: ids };
+      refreshModelOptions();
+      if (!silent) {
+        box.textContent = '已读取 ' + ids.length + ' 个模型，可在「模型名称」下拉选择';
+        toast(box.textContent);
+      }
+      return ids;
+    } catch (e) {
+      refreshModelOptions();
+      lastModelErr = apiErrorText(e);
+      if (!silent) {
+        box.textContent = '读取模型列表失败：' + lastModelErr + '（可从预置模型选择或手动填写）';
+        toast('读取模型列表失败：' + lastModelErr);
+      }
+      return null;
+    } finally { if (timer) clearTimeout(timer); }
+  }
+  function keyProviderHints(key) {
+    const order = [];
+    const push = (...ids) => ids.forEach(id => {
+      if (API_PRESETS[id] && order.indexOf(id) < 0) order.push(id);
+    });
+    if (/^sk-or-v1-/i.test(key)) push('openrouter');
+    if (/^gsk_/i.test(key)) push('groq');
+    if (/^sk-proj-|^sk-svcacct-/i.test(key)) push('chatgpt');
+    if (/^(sk-)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(key)) push('doubao', 'qwen');
+    if (/^sk-[0-9a-f]{32}$/i.test(key)) push('deepseek');
+    if (/^sk-[0-9a-f]{48}$/i.test(key)) push('moonshot');
+    if (/^\d{16,}\.[A-Za-z0-9]{16,}$/.test(key)) push('glm');
+    if (/^eyJ[A-Za-z0-9_-]+\./.test(key)) push('glm', 'doubao');
+    API_PROBE_ORDER.forEach(id => push(id));
+    return order;
+  }
+  function fetchWithTimeout(url, init, ms) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+    return fetch(url, Object.assign({}, init, ctrl ? { signal: ctrl.signal } : {}))
+      .finally(() => { if (timer) clearTimeout(timer); });
+  }
+  async function probeModelList(base, key, ms) {
+    try {
+      const res = await fetchWithTimeout(base.replace(/\/+$/, '') + '/models',
+        { headers: { 'Authorization': 'Bearer ' + key } }, ms || 5000);
+      let detail = '';
+      if (!res.ok) {
+        try { const j = await res.json(); detail = (j.error && j.error.message) || j.message || ''; } catch (_) {}
+        return { ok: false, status: res.status, detail, ids: [] };
+      }
+      const j = await res.json();
+      const arr = Array.isArray(j.data) ? j.data : (Array.isArray(j.models) ? j.models : []);
+      const ids = [...new Set(arr.map(m => typeof m === 'string' ? m : (m && (m.id || m.name || m.model)))
+        .filter(x => typeof x === 'string' && x.trim()))];
+      return { ok: ids.length > 0, status: res.status, detail: '', ids };
+    } catch (e) { return { ok: false, status: 0, detail: apiErrorText(e), ids: [] }; }
+  }
+  async function probeChatAuth(base, key, model, ms) {
+    try {
+      const res = await fetchWithTimeout(base.replace(/\/+$/, '') + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: '只回复 OK' }] })
+      }, ms || 7000);
+      let detail = '';
+      try { const j = await res.json(); detail = (j.error && j.error.message) || j.message || ''; } catch (_) {}
+      return { ok: res.ok, status: res.status, detail };
+    } catch (e) { return { ok: false, status: 0, detail: apiErrorText(e) }; }
+  }
+  async function identifyProvider(key, onlyId) {
+    const order = onlyId && API_PRESETS[onlyId]
+      ? [onlyId, ...keyProviderHints(key).filter(id => id !== onlyId)]
+      : keyProviderHints(key);
+    const results = await Promise.all(order.map(async id => ({ id, ...(await probeModelList(API_PRESETS[id].base, key)) })));
+    const listHit = results.find(r => r.ok && r.ids.length);
+    if (listHit) return { id: listHit.id, ids: listHit.ids, via: 'models' };
+    // /models 受跨域限制的服务商，改用最小对话请求验证 Key 并补全推荐模型
+    const fallback = order.filter(id => {
+      const r = results.find(x => x.id === id);
+      return !r || r.status === 0 || r.status === 404 || r.status >= 500;
+    }).slice(0, 4);
+    for (const id of fallback) {
+      const p = API_PRESETS[id];
+      const r = await probeChatAuth(p.base, key, p.model);
+      if (r.ok) return { id, ids: [], model: p.model, via: 'chat' };
+      if (r.status === 404 && /(model|模型)/i.test(r.detail)) return { id, ids: [], model: '', via: 'model-missing' };
+    }
+    const authErr = results.find(r => r.status === 401 || r.status === 403);
+    return { error: authErr ? apiErrorText(authErr) : '' };
+  }
+  let detectRun = 0;
+  async function autoDetectApi(auto) {
+    const key = $('apiKey').value.trim();
+    const box = $('apiStatus');
+    const run = ++detectRun;
+    if (!key) { box.textContent = '请先填写 API Key，再点「检测并补全」'; if (!auto) toast(box.textContent); return; }
+    const isCustom = $('apiProvider').value === 'custom';
+    box.textContent = auto ? '正在根据 API Key 自动识别…' : '正在检测接口…';
+    const hit = await identifyProvider(key, isCustom ? null : $('apiProvider').value);
+    if (run !== detectRun) return;
+    if (!hit || !hit.id) {
+      box.textContent = (hit && hit.error ? hit.error + '；' : '') +
+        '未能自动识别服务商，请检查 Key，或手动填写 Base URL';
+      if (!auto) toast(box.textContent);
+      return;
+    }
+    const p = API_PRESETS[hit.id];
+    const base = p.base;
+    $('apiProvider').value = hit.id;
+    $('apiBase').value = base;
+    if (hit.ids && hit.ids.length) {
+      remoteModels = { scope: hit.id + '|' + base, list: hit.ids };
+      refreshModelOptions();
+      const rec = pickRecommendedModel(hit.id, hit.ids) || p.model;
+      $('apiModel').value = rec;
+      box.textContent = (auto ? '已自动识别 · ' : '检测成功 · ') + p.name + ' · 已补全 Base URL 与模型，可选 ' + hit.ids.length + ' 个模型' + (auto ? '（点「保存配置」生效）' : '');
+    } else {
+      remoteModels = null;
+      refreshModelOptions();
+      $('apiModel').value = hit.model || '';
+      box.textContent = hit.model
+        ? (auto ? '已自动识别 · ' : '检测成功 · ') + p.name + ' · 已补全 Base URL 与模型：' + hit.model + (auto ? '（点「保存配置」生效）' : '')
+        : (auto ? '已识别 · ' : '检测成功 · ') + p.name + ' · Base URL 已补全，请手动填写模型名称';
+    }
+    toast(box.textContent);
+  }
   function fillApiForm() {
     $('apiProvider').value = API.provider || 'doubao';
     const p = API_PRESETS[$('apiProvider').value] || API_PRESETS.doubao;
+    // 旧预设 doubao-1.5-lite-32k 已下线，自动迁移到当前 LTS 模型，避免老配置继续报 404
+    if ($('apiProvider').value === 'doubao' && /^doubao-1\.5-/i.test((API.model || '').trim())) {
+      API.model = p.model;
+      saveJson(LS_API, API);
+    }
     $('apiBase').value = API.base || p.base;
     $('apiModel').value = API.model || p.model;
     $('apiKey').value = API.key || '';
     $('apiStatus').textContent = apiReady()
       ? '已配置 · ' + (p.name || '自定义接口')
       : (API.key ? '待补全 Base URL / 模型名' : '未配置');
+    refreshModelOptions();
   }
 
   /* ============ 纯前端 ZIP（store 模式，按题库建文件夹） ============ */
@@ -2050,10 +2263,26 @@
       CUSTOM = []; saveJson(LS_CUSTOM, CUSTOM); renderManage(); renderHome(); toast('已清空');
     };
 
+    let keyDetectTimer = null;
+    const scheduleAutoDetect = () => {
+      clearTimeout(keyDetectTimer);
+      detectRun++;
+      const key = $('apiKey').value.trim();
+      const base = $('apiBase').value.trim();
+      const model = $('apiModel').value.trim();
+      if ($('apiProvider').value !== 'custom' || key.length < 12 || base || model) return;
+      keyDetectTimer = setTimeout(() => autoDetectApi(true), 450);
+    };
     $('apiProvider').onchange = () => {
       const p = API_PRESETS[$('apiProvider').value] || API_PRESETS.custom;
       $('apiBase').value = p.base; $('apiModel').value = p.model;
+      remoteModels = null;
+      refreshModelOptions();
+      scheduleAutoDetect();
     };
+    $('apiFetchModelsBtn').onclick = () => autoDetectApi(false);
+    $('apiKey').addEventListener('input', scheduleAutoDetect);
+    $('apiBase').addEventListener('input', () => { detectRun++; refreshModelOptions(); });
     $('apiSaveBtn').onclick = () => {
       API = { provider: $('apiProvider').value, base: $('apiBase').value.trim(),
         model: $('apiModel').value.trim(), key: $('apiKey').value.trim() };

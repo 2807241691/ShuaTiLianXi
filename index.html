@@ -331,17 +331,26 @@
     <div class="manage-grid">
       <div class="panel span-all" id="apiConfigPanel">
         <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-api"/></svg> 添加 API · AI 解析接口</h2>
-        <p class="muted">配置豆包 / DeepSeek / 千问 / ChatGPT 等 OpenAI 兼容接口后，练习答错或背题时遇到无解析题目会自动生成解析并缓存（答对不消耗额度）；密钥仅保存在本机浏览器。若直接双击本地文件打开，部分服务商会因跨域（CORS）拒绝浏览器直连，建议用本地服务或 WebView 打开，或选用允许跨域的接口。</p>
+        <p class="muted">配置豆包 / DeepSeek / 千问 / Kimi / 智谱 / 硅基流动等 OpenAI 兼容接口后，练习答错或背题时遇到无解析题目会自动生成解析并缓存（答对不消耗额度）；密钥仅保存在本机浏览器。选择「自定义 OpenAI 兼容」时，只需粘贴 API Key 即可自动识别服务商、补全 Base URL 与模型名称，模型列表也可下拉选择；也可点「检测并补全」重新识别。部分接口因浏览器跨域（CORS）限制无法读取模型列表时，会用最小对话请求验证并填入推荐模型，可手动修改。豆包（火山方舟）的模型名请填控制台复制的 Model ID（如 doubao-seed-2-0-mini-260428LTS）或推理接入点 ep-xxx，不要填中文模型名。</p>
         <div class="field"><label>服务商</label><select id="apiProvider">
           <option value="doubao">豆包（火山方舟）</option>
           <option value="deepseek">DeepSeek</option>
           <option value="qwen">通义千问（DashScope）</option>
-          <option value="chatgpt">ChatGPT（OpenAI）</option>
-          <option value="custom">自定义 OpenAI 兼容</option>
+          <option value="chatgpt">ChatGPT（OpenAI，需可直连 api.openai.com）</option>
+          <option value="moonshot">Kimi（月之暗面）</option>
+          <option value="glm">智谱 GLM</option>
+          <option value="siliconflow">硅基流动 SiliconFlow</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="groq">Groq</option>
+          <option value="custom">自定义 OpenAI 兼容（仅填 Key 自动识别）</option>
         </select></div>
         <div class="api-grid">
           <div class="field"><label>API Base URL</label><input id="apiBase" placeholder="https://ark.cn-beijing.volces.com/api/v3"></div>
-          <div class="field"><label>模型名称</label><input id="apiModel" placeholder="doubao-1.5-lite-32k"></div>
+          <div class="field">
+            <div class="field-head"><label for="apiModel">模型名称</label><button class="btn small" id="apiFetchModelsBtn" type="button">检测并补全</button></div>
+            <input id="apiModel" list="apiModelList" placeholder="点选或填写 Model ID / ep-xxx">
+            <datalist id="apiModelList"></datalist>
+          </div>
         </div>
         <div class="field"><label>API Key</label><input id="apiKey" type="password" placeholder="sk-..." autocomplete="off"></div>
         <div class="btn-row">
