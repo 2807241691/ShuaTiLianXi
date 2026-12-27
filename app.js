@@ -28,11 +28,11 @@
     chatgpt: { base: 'https://api.openai.com/v1', model: 'gpt-4o-mini', name: 'ChatGPT' },
     custom: { base: '', model: '', name: '自定义接口' }
   };
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.0.2';
   const UPDATE_URLS = {
     web: 'https://2807241691.github.io/ShuaTiLianXi/',
-    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.0/ShuaTiLianXi-Windows-1.0.0.exe',
-    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.0/ShuaTiLianXi-Android-1.0.0.apk',
+    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.2/ShuaTiLianXi-Windows-1.0.2.exe',
+    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.2/ShuaTiLianXi-Android-1.0.2.apk',
     latest: 'https://api.github.com/repos/2807241691/ShuaTiLianXi/releases/latest'
   };
 
