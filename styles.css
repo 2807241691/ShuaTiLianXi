@@ -469,6 +469,19 @@ html[data-fx="lite"] body::before{animation:none}
   border-radius:.65rem;border:1px solid var(--glass-edge);background:var(--glass-strong);font-size:.9rem}
 .field textarea{resize:vertical;line-height:1.5}
 .opt-inputs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.7rem}
+.combo-wrap{position:relative}
+.combo-list{position:absolute;left:0;right:0;top:100%;margin-top:.25rem;z-index:45;
+  max-height:min(14rem,45vh);overflow:auto;padding:.25rem;border-radius:.65rem;
+  border:1px solid var(--glass-edge);background:var(--glass-strong);box-shadow:var(--shadow)}
+.combo-item{padding:.45rem .6rem;border-radius:.45rem;font-size:.88rem;cursor:pointer;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.combo-item:hover,.combo-item.active{background:var(--glass-soft);color:var(--primary)}
+.combo-item.combo-new{color:var(--primary);font-weight:600}
+.gate-locked{opacity:.42;pointer-events:none;user-select:none}
+.gate-tip{padding:.45rem .65rem;border-radius:.55rem;background:var(--warn-bg);color:var(--warn);
+  font-size:.8rem;margin:0 0 .7rem}
+.gate-info{padding:.45rem .65rem;border-radius:.55rem;background:var(--ok-bg);color:var(--ok);
+  font-size:.8rem;margin:0 0 .7rem}
 .api-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
 .upd-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
 .upd-ver{display:flex;align-items:center;gap:.55rem;font-size:.88rem}

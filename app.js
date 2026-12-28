@@ -1972,15 +1972,69 @@
   }
 
   /* ============ 导入：文字 / JSON / 图片 OCR ============ */
+  function hideManualCombos() {
+    $('mSubjOneList').hidden = true;
+    $('mChapterOneList').hidden = true;
+  }
+  function paintManualCombo(inputId, listId, items) {
+    const box = $(listId);
+    box.innerHTML = '';
+    if (!items.length) { box.hidden = true; return; }
+    items.forEach(it => {
+      const isNew = typeof it === 'string' && it.indexOf('__NEW__') === 0;
+      const val = isNew ? it.slice('__NEW__'.length) : it;
+      const d = document.createElement('div');
+      d.className = 'combo-item' + (isNew ? ' combo-new' : '');
+      d.textContent = isNew ? '＋ 新建题型「' + val + '」' : val;
+      d.onmousedown = e => {
+        e.preventDefault();
+        $(inputId).value = val;
+        hideManualCombos();
+        if (inputId === 'mSubjOne') {
+          const ch = $('mChapterOne').value.trim();
+          if (ch && chaptersOf(canonSubject(val)).indexOf(ch) < 0) $('mChapterOne').value = '';
+        }
+        syncManualForm();
+        renderComboIfOpen();
+      };
+      box.appendChild(d);
+    });
+    box.hidden = false;
+  }
+  function renderSubjectCombo() {
+    const q = $('mSubjOne').value.trim().toLowerCase();
+    paintManualCombo('mSubjOne', 'mSubjOneList', bankNames().filter(n => !q || n.toLowerCase().indexOf(q) >= 0));
+  }
+  function renderChapterCombo() {
+    const subj = canonSubject($('mSubjOne').value.trim());
+    const list = subj ? chaptersOf(subj) : [];
+    const q = $('mChapterOne').value.trim();
+    const ql = q.toLowerCase();
+    const hits = list.filter(n => !q || n.toLowerCase().indexOf(ql) >= 0);
+    if (q && list.indexOf(q) < 0) hits.push('__NEW__' + q);
+    paintManualCombo('mChapterOne', 'mChapterOneList', hits);
+  }
+  function renderComboIfOpen() {
+    if (!$('mSubjOneList').hidden) renderSubjectCombo();
+    if (!$('mChapterOneList').hidden) renderChapterCombo();
+  }
   function syncManualForm() {
-    const judge = $('mBank').value === '判断';
-    $('mOptsArea').hidden = judge;
-    $('mAns').innerHTML = (judge ? ['A', 'B'] : ['A', 'B', 'C', 'D'])
-      .map(x => '<option value="' + x + '">' + x + '</option>').join('');
+    if (!$('mAns').options || !$('mAns').options.length) {
+      $('mAns').innerHTML = ['A', 'B', 'C', 'D']
+        .map(x => '<option value="' + x + '">' + x + '</option>').join('');
+    }
+    const subj = canonSubject($('mSubjOne').value.trim());
+    const chap = $('mChapterOne').value.trim();
+    const ready = !!(subj && chap);
+    $('mQuestionGate').classList.toggle('gate-locked', !ready);
+    $('mGateTip').hidden = ready;
+    $('mGateInfo').hidden = !ready;
+    if (ready) $('mGateInfo').textContent = '当前归到：' + subj + ' · ' + chap;
   }
   function renderManage() {
     const names = bankNames();
-    $('mSubjectList').innerHTML = names.map(n => '<option value="' + esc(n) + '"></option>').join('');
+    renderComboIfOpen();
+    syncManualForm();
     $('mExistingSubject').innerHTML = names.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
     $('mExportSubject').innerHTML = names.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
     $('mBankChip').textContent = subjectNames(CUSTOM).length + ' 个自定义题库 · ' + CUSTOM.length + ' 题';
@@ -2445,7 +2499,17 @@
       ], v, renderTargetMode);
     }
     renderTargetMode('new');
-    $('mBank').onchange = syncManualForm;
+    $('mSubjOne').addEventListener('focus', renderSubjectCombo);
+    $('mSubjOne').addEventListener('input', () => {
+      renderSubjectCombo();
+      $('mChapterOneList').hidden = true;
+      syncManualForm();
+    });
+    $('mChapterOne').addEventListener('focus', renderChapterCombo);
+    $('mChapterOne').addEventListener('input', () => { renderChapterCombo(); syncManualForm(); });
+    document.addEventListener('click', e => {
+      if (!e.target || !e.target.closest || !e.target.closest('.combo-wrap')) hideManualCombos();
+    });
     $('mFile').onchange = async e => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
@@ -2494,22 +2558,30 @@
       toast('成功导入 ' + n + ' 题到「' + res.items[0].subject + '」' + (res.errs.length ? '，跳过 ' + res.errs.length + ' 条' : ''));
     };
     $('mAddOneBtn').onclick = () => {
-      const subject = canonSubject($('mSubjOne').value.trim()), stem = $('mStem').value.trim();
-      if (!subject || !stem) { toast('请填写题库名称与题干'); return; }
-      const bank = $('mBank').value;
-      const opts = bank === '判断' ? { A: '对', B: '错' } : {
+      const subject = canonSubject($('mSubjOne').value.trim());
+      const chapter = $('mChapterOne').value.trim();
+      const stem = $('mStem').value.trim();
+      if (!subject) { toast('请先选择或输入题库名称'); $('mSubjOne').focus(); return; }
+      if (!chapter) { toast('请先选择或输入该题库下的题型'); $('mChapterOne').focus(); return; }
+      if (!stem) { toast('请填写题干'); $('mStem').focus(); return; }
+      const opts = {
         A: $('mOptA').value.trim(), B: $('mOptB').value.trim(),
         C: $('mOptC').value.trim(), D: $('mOptD').value.trim()
       };
+      const ans = $('mAns').value;
+      if (!opts[ans]) { toast('请填写正确答案对应的选项'); return; }
+      // 与 CSV 导入一致：A/B 为「对/错」或「正确/错误」且无 C/D 时自动识别为判断题
+      const judgePair = /^(对|正确|是)$/.test(opts.A) && /^(错|错误|否)$/.test(opts.B) && !opts.C && !opts.D;
+      const bank = judgePair ? '判断' : '单选';
       const res = normalizeImport([{
-        subject, bank, chapter: $('mChapterOne').value.trim(), stem, opts,
-        ans: $('mAns').value, explain: $('mExplain').value.trim()
+        subject, bank, chapter, stem, opts,
+        ans, explain: $('mExplain').value.trim()
       }], subject);
       if (!res.items.length) { toast(res.errs[0] || '题目无效'); return; }
       importItems(res.items);
       $('mStem').value = ''; $('mExplain').value = '';
       ['A', 'B', 'C', 'D'].forEach(k => { $('mOpt' + k).value = ''; });
-      toast('已添加到「' + subject + '」');
+      toast('已添加到「' + subject + '」· ' + chapter);
     };
     $('mQuickImportBtn').onclick = () => { $('mJson').focus(); $('mJson').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     $('mQuickAddBtn').onclick = () => { $('mSubjOne').focus(); $('mSubjOne').scrollIntoView({ behavior: 'smooth', block: 'center' }); };

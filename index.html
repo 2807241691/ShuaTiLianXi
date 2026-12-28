@@ -298,17 +298,25 @@
       </div>
       <div class="panel">
         <h2><svg class="ico sm" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pencil-square"/></svg> 手动添加一题</h2>
-        <div class="field"><label>题库名称</label><input id="mSubjOne" list="mSubjectList" placeholder="选择现有或输入新题库名称"></div>
-        <datalist id="mSubjectList"></datalist>
-        <div class="field"><label>选项类型</label><select id="mBank"><option value="单选">单选题</option><option value="判断">判断题</option></select></div>
-        <div class="field"><label>题型（可选）</label><input id="mChapterOne" placeholder="例如：单选题 / 判断题 / 单词匹配"></div>
-        <div class="field"><label>题干</label><textarea id="mStem" rows="3"></textarea></div>
-        <div class="opt-inputs" id="mOptsArea">
-          <input id="mOptA" placeholder="选项 A"><input id="mOptB" placeholder="选项 B">
-          <input id="mOptC" placeholder="选项 C"><input id="mOptD" placeholder="选项 D">
+        <div class="field combo-wrap"><label>题库名称</label>
+          <input id="mSubjOne" autocomplete="off" placeholder="选择现有或输入新题库名称">
+          <div class="combo-list" id="mSubjOneList" hidden></div>
         </div>
-        <div class="field"><label>正确答案</label><select id="mAns"></select></div>
-        <div class="field"><label>解析（可选）</label><textarea id="mExplain" rows="2" placeholder="留空时，配置 AI 后可自动生成解析"></textarea></div>
+        <div class="field combo-wrap"><label>题型（选已有或输入新题型）</label>
+          <input id="mChapterOne" autocomplete="off" placeholder="先确定题库，再选或输入该题库下的题型">
+          <div class="combo-list" id="mChapterOneList" hidden></div>
+        </div>
+        <p class="gate-tip" id="mGateTip">请先选择或输入「题库名称」与「题型」，再填写题目内容</p>
+        <p class="gate-info" id="mGateInfo" hidden></p>
+        <div id="mQuestionGate" class="gate-locked">
+          <div class="field"><label>题干</label><textarea id="mStem" rows="3"></textarea></div>
+          <div class="opt-inputs" id="mOptsArea">
+            <input id="mOptA" placeholder="选项 A"><input id="mOptB" placeholder="选项 B">
+            <input id="mOptC" placeholder="选项 C"><input id="mOptD" placeholder="选项 D">
+          </div>
+          <div class="field"><label>正确答案</label><select id="mAns"></select></div>
+          <div class="field"><label>解析（可选）</label><textarea id="mExplain" rows="2" placeholder="留空时，配置 AI 后可自动生成解析"></textarea></div>
+        </div>
         <div class="btn-row"><button class="btn primary" id="mAddOneBtn">添加这一题</button></div>
       </div>
       <div class="panel span-all">
