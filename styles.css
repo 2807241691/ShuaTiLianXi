@@ -1,12 +1,12 @@
 /* ============ 学习类产品统一色彩与材质令牌 ============ */
 :root{
   --fit:1;--sheet-cols:8;--pad:1.25rem;--gap:1rem;--opt-min:3rem;
-  --safe-top:env(safe-area-inset-top,0px);
+  --safe-top:env(safe-area-inset-top,0px);--safe-gap:var(--gap);
   --radius:1.15rem;--glass-blur:10px;--glow-strength:.55;--mx:50%;--my:50%;
   --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
 }
 html{font-size:calc(clamp(14px,calc(12px + 0.45vw),19px) * var(--fit));-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-y;
-  overscroll-behavior-y:contain;scroll-padding-top:calc(4.5rem + var(--safe-top))}
+  overscroll-behavior-y:contain;scroll-padding-top:calc(3.5rem + var(--safe-top) + var(--safe-gap))}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;font-family:var(--font);line-height:1.6;color:var(--ink);
@@ -119,6 +119,7 @@ html[data-fx="balanced"][data-lg="on"] .action{
 }
 html[data-fx="lite"] body::before{animation:none}
 @media(pointer:coarse),(max-width:640px){
+  :root{--safe-gap:0px}
   html[data-fx="auto"][data-lg="on"] .topbar,html[data-fx="auto"][data-lg="on"] .panel,
   html[data-fx="auto"][data-lg="on"] .glass,html[data-fx="auto"][data-lg="on"] .sheet-drawer,
   html[data-fx="auto"][data-lg="on"] .qcard,html[data-fx="auto"][data-lg="on"] .subject-card,
@@ -139,10 +140,10 @@ html[data-fx="balanced"][data-lg="on"] .topbar,html[data-fx="auto"][data-lg="on"
 /* ============ 顶栏 ============ */
 /* 顶栏不透光且停在状态栏安全区下方：滚动内容不越过顶栏，顶栏也不被手机时间/电量遮挡 */
 .topbar{position:sticky;top:var(--safe-top);z-index:40;display:flex;align-items:center;gap:.65rem;flex-wrap:nowrap;
-  margin:var(--gap) auto 0;padding:.6rem .9rem;min-height:3.3rem;
+  margin:var(--safe-gap) auto 0;padding:.6rem .9rem;min-height:3.3rem;
   background-color:var(--top-bg);backdrop-filter:none;-webkit-backdrop-filter:none}
 .topbar::before{content:"";position:fixed;z-index:-1;left:0;right:0;top:0;
-  height:calc(var(--safe-top) + var(--gap) + 4px);background:var(--top-bg)}
+  height:var(--safe-top);background:var(--top-bg)}
 .brand{display:inline-flex;align-items:center;gap:.55rem;min-width:0;flex:0 1 auto;font-size:1.05rem;font-weight:700;letter-spacing:.02em}
 .brand.sub-mode{font-size:1rem}
 .brand.sub-mode .brand-mark{display:none}
@@ -408,7 +409,7 @@ html[data-fx="balanced"][data-lg="on"] .topbar,html[data-fx="auto"][data-lg="on"
 .setup-head p{margin:0;font-size:.82rem;line-height:1.55;color:var(--sub)}
 .setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.3rem}
 .setup-col{min-width:0}
-.setup-aside{position:sticky;top:calc(var(--gap) + 3.9rem + var(--safe-top))}
+.setup-aside{position:sticky;top:calc(3.9rem + var(--safe-top) + var(--safe-gap))}
 .aside-title{display:flex;align-items:center;gap:.4rem;font-weight:700;font-size:.96rem;margin-bottom:.9rem}
 .aside-title .ico{color:var(--primary)}
 .summary-list{display:grid;gap:.55rem}
