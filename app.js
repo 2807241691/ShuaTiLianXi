@@ -34,11 +34,11 @@
     custom: { base: '', model: '', name: '自定义接口' }
   };
   const API_PROBE_ORDER = ['deepseek', 'qwen', 'doubao', 'moonshot', 'glm', 'siliconflow', 'chatgpt', 'openrouter', 'groq'];
-  const APP_VERSION = '1.0.4';
+  const APP_VERSION = '1.0.5';
   const UPDATE_URLS = {
     web: 'https://2807241691.github.io/ShuaTiLianXi/',
-    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.4/ShuaTiLianXi-Windows-1.0.4.exe',
-    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.4/ShuaTiLianXi-Android-1.0.4.apk',
+    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Windows-1.0.5.exe',
+    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Android-1.0.5.apk',
     latest: 'https://api.github.com/repos/2807241691/ShuaTiLianXi/releases/latest'
   };
 
