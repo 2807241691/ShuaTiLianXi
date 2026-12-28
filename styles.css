@@ -289,7 +289,7 @@ html[data-fx="lite"] body::before{animation:none}
 #addApiBar .ico-badge{color:var(--primary-2);border-color:var(--primary-2)}
 #addApiBar .ico.arrow{color:var(--primary-2)}
 
-/* ============ 题库章节页 ============ */
+/* ============ 题库题型页 ============ */
 .chapter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr));gap:.9rem;margin-bottom:1.3rem}
 .chapter-card{display:flex;align-items:flex-start;gap:.9rem;text-align:left;padding:1.1rem 1.2rem;min-height:7.4rem;transition:.16s}
 .chapter-card:hover{transform:translateY(-2px);border-color:var(--primary)}
@@ -302,7 +302,7 @@ html[data-fx="lite"] body::before{animation:none}
 .chapter-foot{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.73rem;color:var(--sub)}
 .chapter-foot .bad{color:var(--bad);font-weight:700}
 
-/* ============ 章节掌握报告：掌握度 / 雷达图 / 模块明细 ============ */
+/* ============ 题型掌握报告：掌握度 / 雷达图 / 模块明细 ============ */
 #homeReport,.report-card{scroll-margin-top:4.5rem}
 .report-note{padding:.75rem 1rem;margin-bottom:.9rem;font-size:.78rem;line-height:1.7}
 .report-card{padding:clamp(1rem,2vw,1.35rem);margin-bottom:1rem}

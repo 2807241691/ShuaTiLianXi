@@ -1,34 +1,6 @@
 (function () {
   'use strict';
 
-  // APK 原生快照：只在 localStorage 为空（换端口/覆盖安装被隔离）时恢复，避免覆盖现有数据
-  const SNAP_KEYS = ['mks_custom_banks_v1', 'quiz_wrong_v1', 'quiz_history_v1', 'quiz_fav_v1',
-    'quiz_qlog_v1', 'quiz_api_v1', 'quiz_ai_explain_v1', 'quiz_last_exam_v1', 'quiz_session_v1',
-    'quiz_theme', 'quiz_shuffle_v1', 'quiz_instant_v1', 'quiz_autonext_v1', 'quiz_fx_v1', 'quiz_visual_v1'];
-  try {
-    if (window.QuizFx && window.QuizFx.loadSnapshot && SNAP_KEYS.every(k => localStorage.getItem(k) == null)) {
-      const snap = JSON.parse(window.QuizFx.loadSnapshot() || '{}');
-      if (snap && typeof snap === 'object') {
-        for (const k of SNAP_KEYS) {
-          if (snap[k] == null) localStorage.removeItem(k);
-          else localStorage.setItem(k, snap[k]);
-        }
-      }
-    }
-  } catch (e) {}
-  let snapTimer = null;
-  function scheduleNativeSnapshot() {
-    if (!window.QuizFx || !window.QuizFx.saveSnapshot) return;
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(() => {
-      try {
-        const snap = {};
-        for (const k of SNAP_KEYS) snap[k] = localStorage.getItem(k);
-        window.QuizFx.saveSnapshot(JSON.stringify(snap));
-      } catch (e) {}
-    }, 300);
-  }
-
   const LS_CUSTOM = 'mks_custom_banks_v1';
   const LS_WRONG = 'quiz_wrong_v1';
   const LS_HISTORY = 'quiz_history_v1';
@@ -43,7 +15,7 @@
   const LS_INSTANT = 'quiz_instant_v1';
   const LS_AUTONEXT = 'quiz_autonext_v1';
   const LS_FX = 'quiz_fx_v1';
-  const ALL_CHAPTER = '全部章节';
+  const ALL_CHAPTER = '全部题型';
   const MARX = '马克思主义基本原理';
   const MKT = '市场营销';
   const ENG = '大学英语（上）';
@@ -74,11 +46,11 @@
     custom: []
   };
   const API_PROBE_ORDER = ['deepseek', 'qwen', 'doubao', 'moonshot', 'glm', 'siliconflow', 'chatgpt', 'openrouter', 'groq'];
-  const APP_VERSION = '1.0.3';
+  const APP_VERSION = '1.0.4';
   const UPDATE_URLS = {
     web: 'https://2807241691.github.io/ShuaTiLianXi/',
-    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.3/ShuaTiLianXi-Windows-1.0.3.exe',
-    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.3/ShuaTiLianXi-Android-1.0.3.apk',
+    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.4/ShuaTiLianXi-Windows-1.0.4.exe',
+    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.4/ShuaTiLianXi-Android-1.0.4.apk',
     latest: 'https://api.github.com/repos/2807241691/ShuaTiLianXi/releases/latest'
   };
 
@@ -96,7 +68,6 @@
   }
   function saveJson(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-    scheduleNativeSnapshot();
   }
 
   let CUSTOM = loadJson(LS_CUSTOM, []).map(normalizeQ).filter(Boolean);
@@ -176,12 +147,12 @@
     const qs = allQuestions().filter(q => q.subject === subject);
     const set = new Set(qs.map(chapterOf));
     if (subject === ENG) {
-      // 预设章节保持既有顺序，导入的新章节自动追加，避免新题有总量却找不到入口
+      // 预选题型保持既有顺序，导入的新题型自动追加，避免新题有总量却找不到入口
       const ordered = ENG_CHAPTERS.filter(c => set.has(c));
       return ordered.concat(Array.from(set).filter(c => ordered.indexOf(c) < 0));
     }
     if (subject === MARX || subject === MKT) {
-      // 马原 / 市场营销按章节范围固定顺序展示，导入的新章节自动追加
+      // 马原 / 市场营销按题型范围固定顺序展示，导入的新题型自动追加
       const ordered = ['单选题', '判断题'].filter(c => set.has(c));
       return ordered.concat(Array.from(set).filter(c => ordered.indexOf(c) < 0));
     }
@@ -295,7 +266,7 @@
     const btn = $('themeBtn');
     const label = theme === 'dark' ? '切换到亮色主题' : '切换到暗色主题';
     btn.setAttribute('aria-label', label); btn.setAttribute('title', label);
-    if (remember) { try { localStorage.setItem(LS_THEME, theme); } catch (e) {} scheduleNativeSnapshot(); }
+    if (remember) { try { localStorage.setItem(LS_THEME, theme); } catch (e) {} }
   }
   function toggleTheme() {
     setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
@@ -383,7 +354,7 @@
   /* ============ 视图切换 ============ */
   const VIEWS = ['home', 'chapter', 'setup', 'quiz', 'result', 'wrong', 'redoPick', 'redo', 'recite', 'fav', 'settings', 'manage', 'api', 'update'];
   const TITLES = {
-    home: '刷题练习', chapter: '题库章节', setup: '练习配置',
+    home: '刷题练习', chapter: '题库题型', setup: '练习配置',
     quiz: '答题中', result: '练习结果', wrong: '错题本', redoPick: '分题库重做', redo: '错题重做',
     recite: '背题模式', fav: '收藏夹', settings: '设置', manage: '题库导入与管理', api: '添加 API · AI 解析接口', update: '更新与下载'
   };
@@ -704,7 +675,7 @@
       b.innerHTML = '<span class="enter">' + ico('arrow-right', 'sm') + '</span>' +
         '<span class="ico-badge">' + ico(icon) + '</span>' +
         '<span class="subject-body"><span class="name">' + esc(name) + '</span>' +
-        '<span class="desc">' + sq.length + ' 题 · ' + chs.length + ' 个章节模块</span>' +
+        '<span class="desc">' + sq.length + ' 题 · ' + chs.length + ' 个题型模块</span>' +
         '<span class="bar"><i style="width:' + (s.rate || 0) + '%"></i></span>' +
         '<span class="foot"><span>错题 ' + wrong + '</span><span>' + (s.answered ? '正确率 ' + s.rate + '%' : '未练习') + '</span></span></span>';
       b.onclick = () => openChapter(name);
@@ -798,7 +769,7 @@
     return (q.explain && String(q.explain).trim()) || AI_EXPLAIN[q.id] || '';
   }
 
-  /* ============ 题库章节页 ============ */
+  /* ============ 题库题型页 ============ */
   function chapterProgress(subject, chapter) {
     const qs = allQuestions().filter(q => q.subject === subject && chapterOf(q) === chapter);
     const total = qs.length;
@@ -826,9 +797,9 @@
     const qs = allQuestions().filter(q => q.subject === name);
     const st = statsOf(name);
     const chs = chaptersOf(name);
-    $('chapterHero').innerHTML = '<div class="hero-copy"><span class="hero-eyebrow">' + ico('folder', 'sm') + ' 题库章节</span>' +
+    $('chapterHero').innerHTML = '<div class="hero-copy"><span class="hero-eyebrow">' + ico('folder', 'sm') + ' 题库题型</span>' +
       '<h1>' + esc(name) + '</h1><p>' + qs.length + ' 题 · ' +
-      chs.length + ' 个章节模块 · 累计作答 ' +
+      chs.length + ' 个题型模块 · 累计作答 ' +
       st.answered + ' 次 · 当前错题 ' + st.wrong + ' 道</p></div>';
     $('chapterActions').innerHTML = '';
     const mk = (text, cls, fn) => {
@@ -866,8 +837,8 @@
       : '';
   }
 
-  /* ============ 章节掌握报告：掌握度 → 雷达图 → 模块正确率明细 ============ */
-  // 章节题量动辄几百道，掌握 1 题只有 0.2%：保留小数并给最小可见图形，避免"明明掌握了却像没反应"
+  /* ============ 题型掌握报告：掌握度 → 雷达图 → 模块正确率明细 ============ */
+  // 题型题量动辄几百道，掌握 1 题只有 0.2%：保留小数并给最小可见图形，避免"明明掌握了却像没反应"
   function fmtPct(v) {
     if (!v || v <= 0) return '0%';
     if (v < 0.1) return '<0.1%';
@@ -919,7 +890,7 @@
       const [x, y] = pt(0, (idx + 1) / 4);
       return '<text class="radar-scale" x="' + (x + 6).toFixed(1) + '" y="' + (y + 3).toFixed(1) + '">' + v + '</text>';
     }).join('');
-    return '<svg class="radar-svg" viewBox="0 0 380 285" role="img" aria-label="章节掌握度雷达图">' +
+    return '<svg class="radar-svg" viewBox="0 0 380 285" role="img" aria-label="题型掌握度雷达图">' +
       rings + spokes + '<polygon class="radar-area" points="' + shape + '"/>' + dots + labels + scale + '</svg>';
   }
   function renderHomeReport() {
@@ -929,8 +900,8 @@
     if (!state.showReport) return;
     const banks = state.statScope === 'all' ? bankNames() : [state.statScope];
     box.innerHTML = '<h2 class="section-title" style="margin-top:1.35rem">' + ico('chart', 'sm') +
-      ' 各题库章节掌握报告</h2>' +
-      '<div class="panel report-note muted">按题库依次展示：① 掌握度总览 ② 章节掌握雷达图 ③ 模块正确率明细。' +
+      ' 各题库题型掌握报告</h2>' +
+      '<div class="panel report-note muted">按题库依次展示：① 掌握度总览 ② 题型掌握雷达图 ③ 模块正确率明细。' +
       '点击明细中的任意模块，直接进入该模块的薄弱题练习（错题优先）。' +
       '口径：已掌握 = 最近一次答对且不在当前错题本；掌握度 = 已掌握 ÷ 总题数（不足 1% 显示小数，雷达图保留最小可见半径）；正确率 = 累计答对 ÷ 累计作答。</div>' +
       banks.map(name => {
@@ -972,8 +943,8 @@
         }).join('');
         return '<section class="panel report-card"><div class="report-head">' +
           '<div><span class="report-kicker">题库掌握报告</span><h3>' + esc(name) + '</h3>' +
-          '<p class="muted">' + rows.length + ' 个章节模块 · ' + total + ' 道题</p></div>' +
-          '<span class="spacer"></span><button class="btn small" data-goto="' + esc(name) + '">进入章节</button></div>' +
+          '<p class="muted">' + rows.length + ' 个题型模块 · ' + total + ' 道题</p></div>' +
+          '<span class="spacer"></span><button class="btn small" data-goto="' + esc(name) + '">进入题型</button></div>' +
           '<div class="report-block"><h4><span class="block-no">01</span> 掌握度总览</h4>' +
           '<div class="mastery-hero">' + masteryRing(overallExact) + '<div class="mastery-main">' +
           '<div class="mastery-metrics">' +
@@ -984,8 +955,8 @@
           '</div><div class="mastery-split-wrap"><span class="mastery-split"><i style="width:' + overallExact + '%"></i></span>' +
           '<small>掌握进度 ' + fmtPct(overallExact) + ' · ' + (overall >= 80 ? '状态良好，保持手感' : '继续攻克薄弱模块') + '</small></div>' +
           '</div></div></div>' +
-          '<div class="report-block"><h4><span class="block-no">02</span> 章节掌握雷达图' +
-          '<span class="muted block-hint">含总体掌握参考轴，数值为各章节掌握度</span></h4>' +
+          '<div class="report-block"><h4><span class="block-no">02</span> 题型掌握雷达图' +
+          '<span class="muted block-hint">含总体掌握参考轴，数值为各题型掌握度</span></h4>' +
           '<div class="radar-layout"><div class="radar-canvas">' + radarSvg(axes) + '</div>' +
           '<div class="radar-legend">' + radarLegend + '</div></div></div>' +
           '<div class="report-block"><h4><span class="block-no">03</span> 模块正确率明细' +
@@ -997,7 +968,7 @@
       b.onclick = () => startWeakPractice(b.dataset.weakSub, b.dataset.weakCh);
     });
   }
-  // 薄弱模块练习：错题优先，其次曾答错，错题不足时补少量未练新题；全掌握则整章巩固
+  // 薄弱模块练习：错题优先，其次曾答错，错题不足时补少量未练新题；全掌握则整题型巩固
   function startWeakPractice(subject, chapter) {
     const qs = allQuestions().filter(q => q.subject === subject && chapterOf(q) === chapter);
     if (!qs.length) { toast('该模块暂无题目'); return; }
@@ -1019,7 +990,7 @@
       timer: null, autoTimer: null, deadline: 0, mode: 'practice', subject, chapter, shuffle: false,
       count: 'all', minutes: state.setup.minutes, autoNext: state.setup.autoNext, weak: true };
     show('quiz'); renderQuiz(); $('quizTimer').hidden = true; saveSession();
-    toast(fallback ? '该模块暂无薄弱题，已安排整章巩固'
+    toast(fallback ? '该题型暂无薄弱题，已安排整题型巩固'
       : '薄弱模块练习 · ' + chapter + ' · 已抽 ' + list.length + ' 题（错题优先）');
   }
   function openReportFor(subject) {
@@ -1089,7 +1060,7 @@
     const will = s.count === 'all' ? pool.length : Math.min(pool.length, Number(s.count));
     $('setupSummary').innerHTML =
       '<div class="summary-item"><span>题库</span><b>' + esc(s.subject) + '</b></div>' +
-      '<div class="summary-item"><span>章节</span><b>' + esc(s.chapter) + '</b></div>' +
+      '<div class="summary-item"><span>题型</span><b>' + esc(s.chapter) + '</b></div>' +
       '<div class="summary-item"><span>模式</span><b>' + (s.mode === 'exam' ? '模拟考试 · ' + s.minutes + ' 分钟' : '自由练习 · 不限时') + '</b></div>' +
       '<div class="summary-item"><span>顺序</span><b>' + (s.shuffle ? '打乱题目' : '原顺序') + '</b></div>' +
       '<div class="summary-item"><span>判题</span><b>' + (effectiveInstant() ? '即时判题 · 绿对红错' : '交卷后统一判分') + '</b></div>' +
@@ -1519,7 +1490,7 @@
     renderWrongBook(); renderHome(); show('wrong');
   }
 
-  /* ============ 背题模式：科目与章节动态生成 ============ */
+  /* ============ 背题模式：科目与题型动态生成 ============ */
   function buildReciteList() {
     const { subject, chapter, wrongOnly } = state.recite;
     return allQuestions().filter(q => {
@@ -1545,7 +1516,7 @@
       });
     const chs = state.recite.subject === 'all' ? [] : chaptersOf(state.recite.subject);
     if (chs.length) {
-      make('章节', ['all'].concat(chs).map(c => ({ label: c === 'all' ? '全部' : c, value: c })),
+      make('题型', ['all'].concat(chs).map(c => ({ label: c === 'all' ? '全部' : c, value: c })),
         state.recite.chapter, v => { state.recite.chapter = v; state.recite.i = 0; refreshRecite(); });
     }
     const only = document.createElement('button');
@@ -1958,6 +1929,28 @@
   function downloadJson(data, filename) {
     downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), filename);
   }
+  function csvCell(v) {
+    const s = String(v == null ? '' : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCsv(rows) {
+    return '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+  function downloadCsv(rows, filename) {
+    downloadBlob(new Blob([toCsv(rows)], { type: 'text/csv;charset=utf-8' }), filename);
+  }
+  const CSV_EXPORT_HEAD = ['题库', '题型', '题干', 'A', 'B', 'C', 'D', '答案', '解析'];
+  function questionCsvRow(q, extra) {
+    return [q.subject, chapterOf(q), q.stem, q.opts.A || '', q.opts.B || '',
+      q.opts.C || '', q.opts.D || '', q.ans, q.explain || ''].concat(extra || []);
+  }
+  function exportBanksCsv(names, filename) {
+    const qs = allQuestions().filter(q => names.indexOf(q.subject) >= 0);
+    if (!qs.length) { toast('所选题库暂无题目可导出'); return; }
+    const rows = [CSV_EXPORT_HEAD].concat(qs.map(q => questionCsvRow(q)));
+    downloadCsv(rows, filename);
+    toast('已导出 ' + qs.length + ' 道题到 CSV');
+  }
   function exportBanks(names, zipName) {
     const files = names.map(n => {
       const qs = allQuestions().filter(q => q.subject === n);
@@ -1983,7 +1976,7 @@
     $('mBankChip').textContent = subjectNames(CUSTOM).length + ' 个自定义题库 · ' + CUSTOM.length + ' 题';
     const box = $('mCustomList'); box.innerHTML = '';
     const customNames = subjectNames(CUSTOM);
-    if (!customNames.length) { emptyState(box, '还没有自定义题库', '导入文字、JSON 或图片识别后，会自动出现在首页。'); return; }
+    if (!customNames.length) { emptyState(box, '还没有自定义题库', '导入 CSV / JSON / 文字或图片识别后，会自动出现在首页。'); return; }
     customNames.forEach(name => {
       const qs = CUSTOM.filter(q => q.subject === name);
       const row = document.createElement('div'); row.className = 'cbank-item';
@@ -2033,7 +2026,7 @@
     rows.forEach((r, idx) => {
       const subject = canonSubject((r && r.subject) || fallbackSubject || '');
       const stem = String((r && r.stem) || '').trim();
-      if (!subject || !stem) { errs.push('第 ' + (idx + 1) + ' 条缺少科目或题干'); return; }
+      if (!subject || !stem) { errs.push('第 ' + (idx + 1) + ' 条缺少题库或题干'); return; }
       const bank = r.bank === '判断' ? '判断' : '单选';
       const q = normalizeQ(Object.assign({}, r, { subject, bank }));
       if (!q) { errs.push('第 ' + (idx + 1) + ' 条选项或答案无效'); return; }
@@ -2066,17 +2059,154 @@
     });
     return out;
   }
+  /* ============ CSV 导入：表头别名 / 无表头兜底 / UTF-8 与 GBK ============ */
+  function normHeader(s) {
+    return String(s || '').toLowerCase().replace(/[\s_\-\.\/\\:：()（）【】\[\]"'、,，]/g, '');
+  }
+  const CSV_ALIASES = {
+    subject: ['题库', '题库名称', '所属题库', '科目', '科目名称', '学科', '课程', '分类', 'subject', 'bankname', 'bank', 'category'],
+    chapter: ['题型', '题型范围', '题目类型', '题型分类', '题型模块', '章节', '章节名称', '章/节', '模块', 'type', 'qtype', 'questiontype', 'chapter', 'module'],
+    stem: ['题干', '题目', '题目内容', '试题', '问题', '题面', 'stem', 'question', 'title', 'content'],
+    A: ['a', '选项a', '选项a内容', 'a选项', 'a项', 'optiona', 'choicea'],
+    B: ['b', '选项b', '选项b内容', 'b选项', 'b项', 'optionb', 'choiceb'],
+    C: ['c', '选项c', '选项c内容', 'c选项', 'c项', 'optionc', 'choicec'],
+    D: ['d', '选项d', '选项d内容', 'd选项', 'd项', 'optiond', 'choiced'],
+    ans: ['答案', '正确答案', '参考答案', '标准答案', '答案选项', 'ans', 'answer', 'correctanswer', 'correct', 'key'],
+    explain: ['解析', '答案解析', '题目解析', '详解', '说明', 'explain', 'explanation', 'analysis'],
+    no: ['序号', '编号', '题号', 'no', 'num', 'number']
+  };
+  const CSV_KEY_OF = {};
+  Object.keys(CSV_ALIASES).forEach(k => CSV_ALIASES[k].forEach(a => { CSV_KEY_OF[normHeader(a)] = k; }));
+  // 无表头时按常见列顺序兜底（优先完整 9 列，再逐级减少前置分类列）
+  const CSV_POSITIONAL = [
+    ['subject', 'chapter', 'stem', 'A', 'B', 'C', 'D', 'ans', 'explain'],
+    ['subject', 'stem', 'A', 'B', 'C', 'D', 'ans', 'explain'],
+    ['chapter', 'stem', 'A', 'B', 'C', 'D', 'ans', 'explain'],
+    ['stem', 'A', 'B', 'C', 'D', 'ans', 'explain'],
+    ['stem', 'A', 'B', 'C', 'D', 'ans']
+  ];
+  function csvSplitRows(text) {
+    const s = String(text || '').replace(/^\uFEFF/, '');
+    const first = s.split(/\r?\n/).find(l => l.trim()) || '';
+    const counts = { ',': 0, '\t': 0, ';': 0 };
+    let q = false;
+    for (let i = 0; i < first.length; i++) {
+      const ch = first[i];
+      if (ch === '"') { if (q && first[i + 1] === '"') i++; else q = !q; }
+      else if (!q && ch in counts) counts[ch]++;
+    }
+    const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    const delim = counts[top] ? top : ',';
+    const rows = [];
+    let row = [], cell = '', inQ = false;
+    for (let i = 0; i < s.length; i++) {
+      const c = s[i];
+      if (inQ) {
+        if (c === '"') {
+          if (s[i + 1] === '"') { cell += '"'; i++; }
+          else inQ = false;
+        } else cell += c;
+      } else if (c === '"' && !cell.trim()) {
+        inQ = true; cell = '';
+      } else if (c === delim) {
+        row.push(cell.trim()); cell = '';
+      } else if (c === '\r' || c === '\n') {
+        if (c === '\r' && s[i + 1] === '\n') i++;
+        row.push(cell.trim()); cell = '';
+        if (row.some(x => x !== '')) rows.push(row);
+        row = [];
+      } else cell += c;
+    }
+    row.push(cell.trim());
+    if (row.some(x => x !== '')) rows.push(row);
+    return rows;
+  }
+  function csvOpt(v) {
+    return String(v == null ? '' : v).trim().replace(/^[\(（]?[A-Da-d][\)）]?[\.．、:：]\s*/, '').trim();
+  }
+  function csvNormAns(raw, opts) {
+    let v = String(raw == null ? '' : raw).trim()
+      .replace(/^(正确答案|参考答案|标准答案|答案)\s*[:：]?\s*/i, '')
+      .replace(/[Ａ-Ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248))
+      .toUpperCase().replace(/[\s\.．、:：()（）]/g, '');
+    if (!v) return '';
+    if (opts[v]) return v;
+    if (/^(对|正确|是|√|✓|T|TRUE|YES)$/.test(v)) {
+      return Object.keys(opts).find(k => /对|正确|是/.test(String(opts[k]))) || (opts.A ? 'A' : '');
+    }
+    if (/^(错|错误|否|×|✗|F|FALSE|NO)$/.test(v)) {
+      return Object.keys(opts).find(k => /错|错误|否/.test(String(opts[k]))) || (opts.B ? 'B' : '');
+    }
+    // 答案栏填的是选项全文
+    const keys = Object.keys(opts).filter(k => String(opts[k]).trim());
+    const exact = keys.find(k => String(opts[k]).trim().toUpperCase() === v);
+    if (exact) return exact;
+    if (v.length >= 2) {
+      const hit = keys.find(k => {
+        const t = String(opts[k]).trim().toUpperCase();
+        return t.indexOf(v) === 0 || v.indexOf(t) === 0;
+      });
+      if (hit) return hit;
+    }
+    return '';
+  }
+  function csvRowToQuestion(cells, map, fallbackSubject) {
+    const get = k => map[k] != null && cells[map[k]] != null ? String(cells[map[k]]).trim() : '';
+    const stem = get('stem');
+    if (!stem) return null;
+    const opts = {};
+    ['A', 'B', 'C', 'D'].forEach(k => { const v = csvOpt(get(k)); if (v) opts[k] = v; });
+    const ansRaw = get('ans').replace(/^(正确答案|参考答案|标准答案|答案)\s*[:：]?\s*/i, '');
+    const judgeAns = /^(对|正确|是|√|✓|T|TRUE|YES|错|错误|否|×|✗|F|FALSE|NO)$/i.test(ansRaw);
+    let bank = '单选';
+    if (judgeAns && !Object.keys(opts).length) { opts.A = '对'; opts.B = '错'; bank = '判断'; }
+    else if (judgeAns && Object.keys(opts).sort().join('') === 'AB' && /对|错|正确|错误/.test(opts.A + opts.B)) bank = '判断';
+    const ans = csvNormAns(get('ans'), opts);
+    if (!ans || !opts[ans]) return null;
+    return {
+      subject: canonSubject(get('subject') || fallbackSubject || ''),
+      chapter: get('chapter') || (bank === '判断' ? '判断题' : '单选题'),
+      bank, no: Number(get('no')) || 0,
+      stem, opts, ans, explain: get('explain')
+    };
+  }
+  function parseCsv(text, fallbackSubject) {
+    const rows = csvSplitRows(text);
+    if (!rows.length) return { items: [], errs: ['CSV 内容为空'] };
+    const map = {}, mapped = [];
+    rows[0].forEach((h, i) => {
+      const key = CSV_KEY_OF[normHeader(h)];
+      if (key && map[key] == null) { map[key] = i; mapped.push(key); }
+    });
+    let colMap, dataRows;
+    if (mapped.length >= 2 && (map.stem != null || map.ans != null)) {
+      colMap = map; dataRows = rows.slice(1);
+    } else {
+      const tpl = CSV_POSITIONAL.find(t => rows.some(r => r.length >= t.length));
+      if (!tpl) return { items: [], errs: ['CSV 列数不足，无法识别题干与选项'] };
+      colMap = {}; tpl.forEach((k, i) => { colMap[k] = i; });
+      dataRows = rows;
+    }
+    const raw = [];
+    let skipped = 0;
+    dataRows.forEach(r => { const q = csvRowToQuestion(r, colMap, fallbackSubject); if (q) raw.push(q); else skipped++; });
+    if (!raw.length) return { items: [], errs: ['CSV 未识别到有效题目：请确认表头「题库、题型、题干、A、B、C、D、答案、解析」，或直接按此列顺序粘贴数据'] };
+    const res = normalizeImport(raw, fallbackSubject);
+    if (skipped) res.errs.push('已跳过 ' + skipped + ' 条无效行');
+    return res;
+  }
   function parseImportText(text, subject) {
-    const t = text.trim();
+    const t = String(text || '').trim();
     if (!t) return { items: [], errs: ['内容为空'] };
     try {
       const data = JSON.parse(t);
       return normalizeImport(data, subject);
-    } catch (e) {
-      if (!subject) return { items: [], errs: ['纯文本导入需先填写或选择题库名称'] };
-      const items = parsePlainText(t, subject, '').map(normalizeQ).filter(Boolean);
-      return { items, errs: items.length ? [] : ['无法识别题目，请使用 JSON 或「题干 / A. / 答案：A」格式'] };
-    }
+    } catch (e) {}
+    const csv = parseCsv(t, subject);
+    if (csv.items.length) return csv;
+    if (!subject) return { items: [], errs: [csv.errs[0] || '纯文本导入需先填写或选择题库名称'] };
+    const items = parsePlainText(t, subject, '').map(normalizeQ).filter(Boolean);
+    return { items, errs: items.length ? [] : [csv.errs[0] || '无法识别题目，请使用 CSV / JSON 或「题干 / A. / 答案：A」格式'] };
   }
   async function recognizeImage(file) {
     let ocrErr = '';
@@ -2123,7 +2253,7 @@
       reveal: q.reveal, deadline: q.deadline, savedAt: Date.now()
     });
   }
-  function clearSession() { localStorage.removeItem(LS_SESSION); scheduleNativeSnapshot(); }
+  function clearSession() { localStorage.removeItem(LS_SESSION); }
   function checkResume() {
     const s = loadJson(LS_SESSION, null);
     if (!s || !Array.isArray(s.ids) || !s.ids.length) return;
@@ -2262,9 +2392,13 @@
     $('wrongExportBtn').onclick = () => {
       const list = filteredWrong();
       if (!list.length) { toast('当前没有可导出的错题'); return; }
-      downloadJson(list.map(q => Object.assign({}, q, { wrong: WRONG[q.id].wrong,
-        right: WRONG[q.id].right, streak: WRONG[q.id].streak || 0 })), '错题本.json');
-      toast('已导出 ' + list.length + ' 道错题');
+      const rows = [CSV_EXPORT_HEAD.concat(['错题次数', '答对次数', '连对次数'])];
+      list.forEach(q => {
+        const w = WRONG[q.id] || {};
+        rows.push(questionCsvRow(q, [w.wrong || 0, w.right || 0, w.streak || 0]));
+      });
+      downloadCsv(rows, '错题本.csv');
+      toast('已导出 ' + list.length + ' 道错题 CSV');
     };
     $('wrongClearBtn').onclick = () => {
       const scope = state.wrongTab;
@@ -2313,9 +2447,22 @@
           toast(r.from + '完成，请校对后点「导入题库」');
         } else toast(r.err);
       } else {
+        const isCsv = /\.csv$/i.test(f.name);
+        const canDecode = isCsv && typeof TextDecoder === 'function';
         const rd = new FileReader();
-        rd.onload = () => { $('mJson').value = String(rd.result || ''); toast('已读取文件，请点导入'); };
-        rd.readAsText(f, 'utf-8');
+        rd.onload = () => {
+          let txt = String(rd.result || '');
+          if (canDecode) {
+            txt = new TextDecoder('utf-8').decode(rd.result);
+            if (/[\uFFFD]/.test(txt)) {
+              try { txt = new TextDecoder('gbk').decode(rd.result); } catch (e) {}
+            }
+          }
+          $('mJson').value = txt;
+          toast('已读取文件，请点导入');
+        };
+        if (canDecode) rd.readAsArrayBuffer(f);
+        else rd.readAsText(f, 'utf-8');
       }
       e.target.value = '';
     };
@@ -2323,7 +2470,7 @@
       $('mTargetMode').dataset.mode = 'new'; $('mNewBankRow').hidden = false; $('mExistingBankRow').hidden = true;
       $('mSubject').value = '示例题库';
       $('mJson').value = JSON.stringify([{
-        subject: '示例题库', bank: '单选', chapter: '示例章节', no: 1, stem: '下列哪一项是示例单选题？',
+        subject: '示例题库', bank: '单选', chapter: '示例题型', no: 1, stem: '下列哪一项是示例单选题？',
         opts: { A: '选项一', B: '选项二', C: '选项三', D: '选项四' }, ans: 'B',
         explain: '这是示例解析，导入含 explain 字段的题目会自动显示。'
       }], null, 2);
@@ -2356,6 +2503,8 @@
     };
     $('mQuickImportBtn').onclick = () => { $('mJson').focus(); $('mJson').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
     $('mQuickAddBtn').onclick = () => { $('mSubjOne').focus(); $('mSubjOne').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    $('mExportCsvOneBtn').onclick = () => exportBanksCsv([$('mExportSubject').value], safeName($('mExportSubject').value) + '.csv');
+    $('mExportCsvAllBtn').onclick = () => exportBanksCsv(bankNames(), '全部题库.csv');
     $('mExportOneBtn').onclick = () => exportBanks([$('mExportSubject').value], safeName($('mExportSubject').value) + '.zip');
     $('mExportAllBtn').onclick = () => exportBanks(bankNames(), '全部题库.zip');
     $('mExportAllBtn2').onclick = () => exportBanks(bankNames(), '全部题库.zip');
