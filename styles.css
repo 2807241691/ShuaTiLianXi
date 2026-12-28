@@ -496,6 +496,8 @@ html[data-fx="lite"] body::before{animation:none}
   padding:.7rem 0;border-top:1px solid var(--glass-edge);overflow-wrap:anywhere}
 .cbank-item .acts{display:flex;gap:.4rem;flex-wrap:wrap}
 .cbank-item .acts .btn{min-height:2.2rem;padding:.25rem .7rem;font-size:.8rem}
+.cbank-chapters{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:.4rem;padding:.15rem 0 0}
+.cbank-chapters .btn{min-height:2.1rem;padding:.2rem .65rem;font-size:.8rem}
 .exam-recent{display:grid;gap:.2rem}
 .exam-row{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;
   padding:.7rem 0;border-top:1px solid var(--glass-edge);overflow-wrap:anywhere}

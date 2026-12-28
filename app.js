@@ -2031,15 +2031,16 @@
     $('mGateInfo').hidden = !ready;
     if (ready) $('mGateInfo').textContent = '当前归到：' + subj + ' · ' + chap;
   }
+  const openCustomChapters = new Set();
   function renderManage() {
     const names = bankNames();
     renderComboIfOpen();
     syncManualForm();
     $('mExistingSubject').innerHTML = names.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
     $('mExportSubject').innerHTML = names.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join('');
-    $('mBankChip').textContent = subjectNames(CUSTOM).length + ' 个自定义题库 · ' + CUSTOM.length + ' 题';
+    const customNames = subjectNames(CUSTOM).filter(n => n !== MARX && n !== MKT && n !== ENG);
+    $('mBankChip').textContent = customNames.length + ' 个自定义题库 · ' + CUSTOM.length + ' 题';
     const box = $('mCustomList'); box.innerHTML = '';
-    const customNames = subjectNames(CUSTOM);
     if (!customNames.length) { emptyState(box, '还没有自定义题库', '导入 CSV / JSON / 文字或图片识别后，会自动出现在首页。'); return; }
     customNames.forEach(name => {
       const qs = CUSTOM.filter(q => q.subject === name);
@@ -2050,14 +2051,34 @@
         const b = document.createElement('button');
         b.className = 'btn ' + cls; b.textContent = text; b.onclick = fn; acts.appendChild(b);
       };
+      mk('查看题型', '', () => {
+        const open = !openCustomChapters.has(name);
+        if (open) openCustomChapters.add(name); else openCustomChapters.delete(name);
+        renderManage();
+      });
       mk('刷题', 'primary', () => openSetup(name));
       mk('导出文件夹', '', () => exportBanks([name], safeName(name) + '.zip'));
       mk('删除', 'danger', () => {
         if (!confirm('确定删除自定义题库「' + name + '」的 ' + qs.length + ' 道题？')) return;
         CUSTOM = CUSTOM.filter(q => q.subject !== name);
+        openCustomChapters.delete(name);
         saveJson(LS_CUSTOM, CUSTOM); renderManage(); renderHome(); toast('已删除');
       });
-      row.appendChild(acts); box.appendChild(row);
+      row.appendChild(acts);
+      if (openCustomChapters.has(name)) {
+        const chs = chaptersOf(name);
+        const detail = document.createElement('div'); detail.className = 'cbank-chapters';
+        chs.forEach(ch => {
+          const cnt = CUSTOM.filter(q => q.subject === name && chapterOf(q) === ch).length;
+          const b = document.createElement('button');
+          b.className = 'btn small';
+          b.textContent = ch + '（' + cnt + ' 题）';
+          b.onclick = () => openSetup(name, null, ch);
+          detail.appendChild(b);
+        });
+        row.appendChild(detail);
+      }
+      box.appendChild(row);
     });
   }
   function targetSubject() {
