@@ -120,14 +120,14 @@ html[data-fx="balanced"][data-lg="on"] .action{
 html[data-fx="lite"] body::before{animation:none}
 @media(pointer:coarse),(max-width:640px){
   :root{--safe-gap:0px}
-  html[data-fx="auto"][data-lg="on"] .topbar,html[data-fx="auto"][data-lg="on"] .panel,
+  /* 手机默认档保留顶栏液态折射 + 顶栏幕布/背景光斑流动；仅卡片降级普通模糊以控性能 */
+  html[data-fx="auto"][data-lg="on"] .panel,
   html[data-fx="auto"][data-lg="on"] .glass,html[data-fx="auto"][data-lg="on"] .sheet-drawer,
   html[data-fx="auto"][data-lg="on"] .qcard,html[data-fx="auto"][data-lg="on"] .subject-card,
   html[data-fx="auto"][data-lg="on"] .chapter-card,html[data-fx="auto"][data-lg="on"] .action{
     backdrop-filter:blur(var(--glass-blur)) saturate(155%);
     -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);
   }
-  html[data-fx="auto"] body::before,html[data-fx="auto"] .top-veil::before{animation:none}
 }
 /* 顶栏背景幕布：与 body::before 同一套光斑与 lgFlow 动画（相位一致），裁切到顶栏区域；
    正文滚到这里被幕布遮住，玻璃折射只透出流动背景 */
