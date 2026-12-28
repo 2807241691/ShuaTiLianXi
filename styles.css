@@ -1,12 +1,12 @@
 /* ============ 学习类产品统一色彩与材质令牌 ============ */
 :root{
   --fit:1;--sheet-cols:8;--pad:1.25rem;--gap:1rem;--opt-min:3rem;
-  --safe-top:env(safe-area-inset-top,0px);--safe-gap:var(--gap);
+  --safe-top:env(safe-area-inset-top,0px);--safe-gap:var(--gap);--topbar-h:3.9rem;
   --radius:1.15rem;--glass-blur:10px;--glow-strength:.55;--mx:50%;--my:50%;
   --font:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
 }
 html{font-size:calc(clamp(14px,calc(12px + 0.45vw),19px) * var(--fit));-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-y;
-  overscroll-behavior-y:contain;scroll-padding-top:calc(3.5rem + var(--safe-top) + var(--safe-gap))}
+  overscroll-behavior-y:contain;scroll-padding-top:calc(var(--safe-top) + var(--topbar-h) + .5rem)}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100vh;font-family:var(--font);line-height:1.6;color:var(--ink);
@@ -127,23 +127,26 @@ html[data-fx="lite"] body::before{animation:none}
     backdrop-filter:blur(var(--glass-blur)) saturate(155%);
     -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);
   }
-  html[data-fx="auto"] body::before{animation:none}
+  html[data-fx="auto"] body::before,html[data-fx="auto"] .top-veil::before{animation:none}
 }
-html[data-lg="on"] .topbar,html[data-fx="lite"][data-lg="on"] .topbar,
-html[data-fx="balanced"][data-lg="on"] .topbar,html[data-fx="auto"][data-lg="on"] .topbar{
-  backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 顶栏背景幕布：与 body::before 同一套光斑与 lgFlow 动画（相位一致），裁切到顶栏区域；
+   正文滚到这里被幕布遮住，玻璃折射只透出流动背景 */
+.top-veil{position:fixed;inset:0;z-index:39;pointer-events:none;
+  clip-path:inset(0 0 calc(100% - var(--safe-top) - var(--topbar-h) - 3px) 0)}
+.top-veil::before{content:"";position:absolute;inset:-4%;animation:lgFlow 18s ease-in-out infinite;
+  background:radial-gradient(48vw 42vw at 0% -6%,var(--blob1),transparent 72%),
+    radial-gradient(44vw 38vw at 100% 4%,var(--blob2),transparent 72%),
+    radial-gradient(52vw 42vw at 50% 104%,var(--blob3),transparent 70%),var(--bg)}
+html[data-fx="lite"] .top-veil::before{animation:none}
 .glass>*,.panel>*,.qcard>*,.action>*,.subject-card>*,.chapter-card>*,.score-card>*,.result-card>*{position:relative;z-index:1}
 
 #app{max-width:1200px;margin:0 auto;padding:var(--safe-top) var(--pad) 1rem}
 .page{padding-top:var(--gap)}
 
 /* ============ 顶栏 ============ */
-/* 顶栏不透光且停在状态栏安全区下方：滚动内容不越过顶栏，顶栏也不被手机时间/电量遮挡 */
+/* 顶栏恢复液态玻璃动态；正文由 .top-veil 在顶栏下沿截断，不会透过玻璃 */
 .topbar{position:sticky;top:var(--safe-top);z-index:40;display:flex;align-items:center;gap:.65rem;flex-wrap:nowrap;
-  margin:var(--safe-gap) auto 0;padding:.6rem .9rem;min-height:3.3rem;
-  background-color:var(--top-bg);backdrop-filter:none;-webkit-backdrop-filter:none}
-.topbar::before{content:"";position:fixed;z-index:-1;left:0;right:0;top:0;
-  height:var(--safe-top);background:var(--top-bg)}
+  margin:var(--safe-gap) auto 0;padding:.6rem .9rem;min-height:3.3rem}
 .brand{display:inline-flex;align-items:center;gap:.55rem;min-width:0;flex:0 1 auto;font-size:1.05rem;font-weight:700;letter-spacing:.02em}
 .brand.sub-mode{font-size:1rem}
 .brand.sub-mode .brand-mark{display:none}
