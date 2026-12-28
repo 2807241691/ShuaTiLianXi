@@ -1975,11 +1975,17 @@
   function hideManualCombos() {
     $('mSubjOneList').hidden = true;
     $('mChapterOneList').hidden = true;
+    document.querySelectorAll('.field.combo-open').forEach(f => f.classList.remove('combo-open'));
   }
   function paintManualCombo(inputId, listId, items) {
     const box = $(listId);
     box.innerHTML = '';
-    if (!items.length) { box.hidden = true; return; }
+    if (!items.length) {
+      box.hidden = true;
+      const f0 = box.closest('.field');
+      if (f0) f0.classList.remove('combo-open');
+      return;
+    }
     items.forEach(it => {
       const isNew = typeof it === 'string' && it.indexOf('__NEW__') === 0;
       const val = isNew ? it.slice('__NEW__'.length) : it;
@@ -2000,6 +2006,11 @@
       box.appendChild(d);
     });
     box.hidden = false;
+    const f = box.closest('.field');
+    if (f) {
+      document.querySelectorAll('.field.combo-open').forEach(x => { if (x !== f) x.classList.remove('combo-open'); });
+      f.classList.add('combo-open');
+    }
   }
   function renderSubjectCombo() {
     const q = $('mSubjOne').value.trim().toLowerCase();

@@ -486,6 +486,7 @@ html[data-fx="lite"] .top-veil::before{animation:none}
 .field textarea{resize:vertical;line-height:1.5}
 .opt-inputs{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.7rem}
 .combo-wrap{position:relative}
+.field.combo-open{z-index:50}
 .combo-list{position:absolute;left:0;right:0;top:100%;margin-top:.25rem;z-index:45;
   max-height:min(14rem,45vh);overflow:auto;padding:.25rem;border-radius:.65rem;
   border:1px solid var(--glass-edge);background:var(--menu-bg);box-shadow:var(--shadow)}
