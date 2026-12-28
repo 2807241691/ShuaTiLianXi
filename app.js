@@ -409,20 +409,45 @@
     $('updateMask').hidden = false;
   }
   function closeUpdateModal() { $('updateMask').hidden = true; }
+  // 版本检查：10 分钟内复用缓存，避免每次启动都卡在 GitHub API；超时自动放弃，不影响使用
+  const LS_RELEASE_CACHE = 'quiz_release_cache_v1';
+  function cachedRelease() {
+    try {
+      const c = JSON.parse(localStorage.getItem(LS_RELEASE_CACHE) || 'null');
+      if (c && c.data && Date.now() - c.at < 10 * 60 * 1000) return c.data;
+    } catch (e) {}
+    return null;
+  }
+  function fetchLatestRelease(timeoutMs) {
+    if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
+    const opt = { cache: 'no-store' };
+    let timer = null;
+    if (typeof AbortController === 'function') {
+      const ac = new AbortController();
+      opt.signal = ac.signal;
+      timer = setTimeout(() => ac.abort(), timeoutMs || 8000);
+    }
+    return fetch(UPDATE_URLS.latest, opt).then(r => {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(d => {
+      try { localStorage.setItem(LS_RELEASE_CACHE, JSON.stringify({ at: Date.now(), data: d })); } catch (e) {}
+      return d;
+    }).catch(e => { if (timer) clearTimeout(timer); throw e; });
+  }
   // 启动自动检查：仅 exe / apk，发现新版本直接弹窗；网络失败静默忽略，不打扰使用
   function autoCheckUpdateOnLaunch() {
-    const cur = currentClient();
-    if (cur === 'web' || typeof fetch !== 'function') return;
-    fetch(UPDATE_URLS.latest, { cache: 'no-store' })
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-      .then(d => {
-        const latest = String(d.tag_name || '').replace(/^v/i, '');
-        if (latest && versionNewer(latest, APP_VERSION)) {
-          $('updCheckStatus').textContent = '发现新版本 v' + latest + '，已弹出更新提示';
-          showUpdateModal(latest, d);
-        }
-      })
-      .catch(() => {});
+    if (currentClient() === 'web') return;
+    const cached = cachedRelease();
+    const p = cached ? Promise.resolve(cached) : fetchLatestRelease(6000);
+    p.then(d => {
+      const latest = String(d.tag_name || '').replace(/^v/i, '');
+      if (latest && versionNewer(latest, APP_VERSION)) {
+        $('updCheckStatus').textContent = '发现新版本 v' + latest + '，已弹出更新提示';
+        showUpdateModal(latest, d);
+      }
+    }).catch(() => {});
   }
   function checkUpdate() {
     const box = $('updCheckStatus');
@@ -430,9 +455,24 @@
     // 网页版直接部署仓库根目录，打开即最新版，无需也不应弹出安装包更新
     if (cur === 'web') { box.textContent = '网页版已是最新版本'; return; }
     box.textContent = '检查中…';
-    if (typeof fetch !== 'function') { box.textContent = '当前环境不支持联网检查'; return; }
-    fetch(UPDATE_URLS.latest, { cache: 'no-store' })
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    const cached = cachedRelease();
+    if (cached) {
+      const latest0 = String(cached.tag_name || '').replace(/^v/i, '');
+      if (latest0 && versionNewer(latest0, APP_VERSION)) {
+        box.textContent = '发现新版本 v' + latest0 + '，已弹出更新提示';
+        showUpdateModal(latest0, cached);
+      } else box.textContent = '已是最新版本';
+      // 后台静默刷新，既不卡界面也不会漏掉刚发布的新版
+      fetchLatestRelease(8000).then(d => {
+        const latest = String(d.tag_name || '').replace(/^v/i, '');
+        if (latest && versionNewer(latest, APP_VERSION)) {
+          box.textContent = '发现新版本 v' + latest + '，已弹出更新提示';
+          showUpdateModal(latest, d);
+        }
+      }).catch(() => {});
+      return;
+    }
+    fetchLatestRelease(8000)
       .then(d => {
         const latest = String(d.tag_name || '').replace(/^v/i, '');
         if (!latest) { box.textContent = '未获取到版本信息'; return; }
@@ -440,7 +480,7 @@
         box.textContent = '发现新版本 v' + latest + '，已弹出更新提示';
         showUpdateModal(latest, d);
       })
-      .catch(() => { box.textContent = '检查失败，请检查网络后重试'; });
+      .catch(() => { box.textContent = '检查超时或网络较慢，可直接点下方对应端按钮下载'; });
   }
   function syncBrandTitle() {
     const name = state.view || 'home';
