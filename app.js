@@ -33,18 +33,6 @@
     groq: { base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', name: 'Groq' },
     custom: { base: '', model: '', name: '自定义接口' }
   };
-  const API_MODEL_PRESETS = {
-    doubao: ['doubao-seed-2-0-mini-260428', 'doubao-seed-2-0-lite-260428', 'doubao-seed-2-1-lite-260915', 'doubao-seed-2-1-pro-260915', 'doubao-seed-2-2-turbo-261215'],
-    deepseek: ['deepseek-chat', 'deepseek-reasoner'],
-    qwen: ['qwen-plus', 'qwen-turbo', 'qwen-max'],
-    chatgpt: ['gpt-4o-mini', 'gpt-4o'],
-    moonshot: ['moonshot-v1-8k', 'moonshot-v1-32k', 'moonshot-v1-128k'],
-    glm: ['glm-4-flash', 'glm-4-plus', 'glm-4-air'],
-    siliconflow: ['Qwen/Qwen2.5-7B-Instruct', 'deepseek-ai/DeepSeek-V3', 'THUDM/GLM-4-9B-Chat'],
-    openrouter: ['openai/gpt-4o-mini', 'deepseek/deepseek-chat', 'qwen/qwen-plus'],
-    groq: ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'],
-    custom: []
-  };
   const API_PROBE_ORDER = ['deepseek', 'qwen', 'doubao', 'moonshot', 'glm', 'siliconflow', 'chatgpt', 'openrouter', 'groq'];
   const APP_VERSION = '1.0.4';
   const UPDATE_URLS = {
@@ -1702,17 +1690,7 @@
     }).finally(() => { delete AI_PENDING[q.id]; });
     return AI_PENDING[q.id];
   }
-  let remoteModels = null;
   let lastModelErr = '';
-  function setModelOptions(list) {
-    const dl = $('apiModelList');
-    if (dl) dl.innerHTML = (list || []).map(m => '<option value="' + esc(m) + '"></option>').join('');
-  }
-  function refreshModelOptions() {
-    const prov = $('apiProvider').value;
-    const scope = prov + '|' + $('apiBase').value.trim().replace(/\/+$/, '');
-    setModelOptions(remoteModels && remoteModels.scope === scope ? remoteModels.list : (API_MODEL_PRESETS[prov] || []));
-  }
   function pickRecommendedModel(prov, ids) {
     const clean = (ids || []).filter(id => !/(embed|whisper|tts|dall-e|moderation|rerank|audio|image|transcribe|seedance|seedream|seed3d|hitem3d|hyper3d|character|translation|smart-router)/i.test(id));
     const pool = clean.length ? clean : (ids || []);
@@ -1767,18 +1745,15 @@
       const ids = [...new Set(arr.map(m => typeof m === 'string' ? m : (m && (m.id || m.name || m.model)))
         .filter(x => typeof x === 'string' && x.trim()))];
       if (!ids.length) throw new Error('接口未返回模型列表');
-      remoteModels = { scope: $('apiProvider').value + '|' + $('apiBase').value.trim().replace(/\/+$/, ''), list: ids };
-      refreshModelOptions();
       if (!silent) {
-        box.textContent = '已读取 ' + ids.length + ' 个模型，可在「模型名称」下拉选择';
+        box.textContent = '已读取 ' + ids.length + ' 个模型，已自动填入推荐模型，可手动修改';
         toast(box.textContent);
       }
       return ids;
     } catch (e) {
-      refreshModelOptions();
       lastModelErr = apiErrorText(e);
       if (!silent) {
-        box.textContent = '读取模型列表失败：' + lastModelErr + '（可从预置模型选择或手动填写）';
+        box.textContent = '读取模型列表失败：' + lastModelErr + '（将使用推荐模型，也可手动填写）';
         toast('读取模型列表失败：' + lastModelErr);
       }
       return null;
@@ -1878,14 +1853,10 @@
     $('apiProvider').value = hit.id;
     $('apiBase').value = base;
     if (hit.ids && hit.ids.length) {
-      remoteModels = { scope: hit.id + '|' + base, list: hit.ids };
-      refreshModelOptions();
       const rec = pickRecommendedModel(hit.id, hit.ids) || p.model;
       $('apiModel').value = rec;
-      box.textContent = (auto ? '已自动识别 · ' : '检测成功 · ') + p.name + ' · 已补全 Base URL 与模型，可选 ' + hit.ids.length + ' 个模型' + (auto ? '（点「保存配置」生效）' : '');
+      box.textContent = (auto ? '已自动识别 · ' : '检测成功 · ') + p.name + ' · 已补全 Base URL 与模型' + (auto ? '（点「保存配置」生效）' : '');
     } else {
-      remoteModels = null;
-      refreshModelOptions();
       $('apiModel').value = hit.model || '';
       box.textContent = hit.model
         ? (auto ? '已自动识别 · ' : '检测成功 · ') + p.name + ' · 已补全 Base URL 与模型：' + hit.model + (auto ? '（点「保存配置」生效）' : '')
@@ -1907,7 +1878,6 @@
     $('apiStatus').textContent = apiReady()
       ? '已配置 · ' + (p.name || '自定义接口')
       : (API.key ? '待补全 Base URL / 模型名' : '未配置');
-    refreshModelOptions();
   }
 
   /* ============ 纯前端 ZIP（store 模式，按题库建文件夹） ============ */
@@ -2567,13 +2537,10 @@
     $('apiProvider').onchange = () => {
       const p = API_PRESETS[$('apiProvider').value] || API_PRESETS.custom;
       $('apiBase').value = p.base; $('apiModel').value = p.model;
-      remoteModels = null;
-      refreshModelOptions();
       scheduleAutoDetect();
     };
     $('apiFetchModelsBtn').onclick = () => autoDetectApi(false);
     $('apiKey').addEventListener('input', scheduleAutoDetect);
-    $('apiBase').addEventListener('input', () => { detectRun++; refreshModelOptions(); });
     $('apiSaveBtn').onclick = () => {
       API = { provider: $('apiProvider').value, base: $('apiBase').value.trim(),
         model: $('apiModel').value.trim(), key: $('apiKey').value.trim() };

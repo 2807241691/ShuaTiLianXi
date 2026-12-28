@@ -339,7 +339,7 @@
         <p class="muted settings-intro">配置 OpenAI 兼容接口后，答错或背题遇到无解析题目会自动生成解析并缓存（答对不消耗额度）；密钥仅保存在本机。</p>
         <details class="help-details">
           <summary>配置说明与常见问题</summary>
-          <p class="muted">支持豆包 / DeepSeek / 千问 / Kimi / 智谱 / 硅基流动等接口。选「自定义 OpenAI 兼容」后只粘贴 API Key，即可自动识别服务商并补全 Base URL 与模型名；也可点「检测并补全」重新识别，模型名支持下拉选择。部分接口受浏览器跨域（CORS）限制读不到模型列表时，会用最小对话请求验证并填入推荐模型，可手动修改。豆包（火山方舟）需先在控制台「开通管理」开通目标模型，再在 API Key 管理创建 Key；模型名填已开通模型的 Model ID（如 doubao-seed-2-0-mini-260428）或推理接入点 ep-xxx，不要填中文模型名。</p>
+          <p class="muted">支持豆包 / DeepSeek / 千问 / Kimi / 智谱 / 硅基流动等接口。选「自定义 OpenAI 兼容」后只粘贴 API Key，即可自动识别服务商并补全 Base URL 与模型名；也可点「检测并补全」重新识别并自动填入模型名。部分接口受浏览器跨域（CORS）限制读不到模型列表时，会用最小对话请求验证并填入推荐模型，可手动修改。豆包（火山方舟）需先在控制台「开通管理」开通目标模型，再在 API Key 管理创建 Key；模型名填已开通模型的 Model ID（如 doubao-seed-2-0-mini-260428）或推理接入点 ep-xxx，不要填中文模型名。</p>
         </details>
         <div class="field"><label>服务商</label><select id="apiProvider">
           <option value="doubao">豆包（火山方舟）</option>
@@ -357,8 +357,7 @@
           <div class="field"><label>API Base URL</label><input id="apiBase" placeholder="https://ark.cn-beijing.volces.com/api/v3"></div>
           <div class="field">
             <div class="field-head"><label for="apiModel">模型名称</label><button class="btn small" id="apiFetchModelsBtn" type="button">检测并补全</button></div>
-            <input id="apiModel" list="apiModelList" placeholder="点选或填写 Model ID / ep-xxx">
-            <datalist id="apiModelList"></datalist>
+            <input id="apiModel" placeholder="点「检测并补全」自动填入，也可手动修改 Model ID / ep-xxx">
           </div>
         </div>
         <div class="field"><label>API Key</label><input id="apiKey" type="password" placeholder="sk-..." autocomplete="off"></div>
