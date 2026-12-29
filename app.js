@@ -34,17 +34,17 @@
     custom: { base: '', model: '', name: '自定义接口' }
   };
   const API_PROBE_ORDER = ['deepseek', 'qwen', 'doubao', 'moonshot', 'glm', 'siliconflow', 'chatgpt', 'openrouter', 'groq'];
-  const APP_VERSION = '1.0.5';
+  const APP_VERSION = '1.0.6';
   const UPDATE_URLS = {
     web: 'https://2807241691.github.io/ShuaTiLianXi/',
-    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Windows-1.0.5.exe',
-    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Android-1.0.5.apk',
+    win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.6/ShuaTiLianXi-Windows-1.0.6.exe',
+    apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.6/ShuaTiLianXi-Android-1.0.6.apk',
     repo: 'https://github.com/2807241691/ShuaTiLianXi',
     latest: 'https://api.github.com/repos/2807241691/ShuaTiLianXi/releases/latest'
   };
   const LS_AGREEMENT_SEEN = 'quiz_agreement_seen_v1';
   // 与仓库根目录 USER_AGREEMENT.md 内容一致，内嵌以保证离线可用
-  const AGREEMENT_TEXT = `适用版本：v1.0.5 及后续版本 ｜ 更新日期：2026-12-29
+  const AGREEMENT_TEXT = `适用版本：v1.0.6 及后续版本 ｜ 更新日期：2026-12-29
 使用本应用即表示你已阅读并同意本协议；若不同意，请停止使用。
 
 一、服务说明

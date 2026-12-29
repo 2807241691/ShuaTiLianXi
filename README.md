@@ -14,20 +14,20 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 
 | 设备 | 获取方式 | 使用说明 |
 | :--- | :--- | :--- |
-| **Windows 电脑** | [下载 exe](https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Windows-1.0.5.exe) | 双击直接运行，单文件便携版，无需安装 |
-| **Android 手机** | [下载 apk](https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Android-1.0.5.apk) | 下载后点开安装（需允许「安装未知来源应用」） |
+| **Windows 电脑** | [下载 exe](https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.6/ShuaTiLianXi-Windows-1.0.6.exe) | 双击直接运行，单文件便携版，无需安装 |
+| **Android 手机** | [下载 apk](https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.6/ShuaTiLianXi-Android-1.0.6.apk) | 下载后点开安装（需允许「安装未知来源应用」） |
 | **浏览器 / 网页版** | [在线使用](https://2807241691.github.io/ShuaTiLianXi/) | 打开即练，无需下载或安装 |
 
 > 三个版本共用同一套题库与功能；网页版只能在线使用，不提供网页文件下载。
 >
-> 当前版本 **v1.0.5**：① 顶栏保留液态玻璃折射与流动光斑动态，顶部同步背景幕布让滚动正文一到顶栏下沿即被截断，不重叠、不透过；② 下拉候选框、下拉选择框与高亮全部改为实色不透明，紧贴输入框向下展开且盖住后续字段；③ Android 顶栏按真实状态栏高度紧贴时间栏下沿，不被遮挡、不压住「刷题练习」圆角；④ 全功能与 14 视图 × 5 视口 × 双主题布局回归通过；⑤ 沿用 v1.0.4 的「题型」统一命名、CSV 双向导入导出、手动添加按题库选题型、模型名「检测并补全」与三端自动更新机制，覆盖安装后题库、错题、统计与 API 配置均保留。
+> 当前版本 **v1.0.6**：① 顶栏保留液态玻璃折射与流动光斑动态，顶部同步背景幕布让滚动正文一到顶栏下沿即被截断，不重叠、不透过；② 下拉候选框、下拉选择框与高亮全部改为实色不透明，紧贴输入框向下展开且盖住后续字段；③ Android 顶栏按真实状态栏高度紧贴时间栏下沿，不被遮挡、不压住「刷题练习」圆角；④ 新增「用户协议与免责声明」（首次打开 exe / apk 提示一次、网页版不拦首屏，设置内可随时查看），并在「更新与下载」加入 GitHub 项目主页入口；⑤ 全功能与 14 视图 × 5 视口 × 双主题布局回归通过；⑥ 沿用 v1.0.4 的「题型」统一命名、CSV 双向导入导出、手动添加按题库选题型、模型名「检测并补全」与三端自动更新机制，覆盖安装后题库、错题、统计与 API 配置均保留。
 
 ## 地址一览
 
 - 仓库地址：https://github.com/2807241691/ShuaTiLianXi
 - 网页在线使用：https://2807241691.github.io/ShuaTiLianXi/
-- Windows exe 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Windows-1.0.5.exe
-- Android apk 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Android-1.0.5.apk
+- Windows exe 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.6/ShuaTiLianXi-Windows-1.0.6.exe
+- Android apk 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.6/ShuaTiLianXi-Android-1.0.6.apk
 - 用户协议与免责声明：[USER_AGREEMENT.md](USER_AGREEMENT.md)
 
 ---
@@ -102,4 +102,4 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 | `README.md` | 项目介绍与使用说明 |
 | `USER_AGREEMENT.md` | 用户协议与免责声明 |
 
-Windows exe 与 Android apk 通过 GitHub Releases（`v1.0.5`）下载，不放在仓库源码目录中。
+Windows exe 与 Android apk 通过 GitHub Releases（`v1.0.6`）下载，不放在仓库源码目录中。
