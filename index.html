@@ -276,6 +276,7 @@
     <button class="add-bank-bar" id="addBankBar"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-plus-circle"/></svg></span><span class="bar-copy"><b>添加 / 导入题库</b><small>CSV / JSON / 文字或图片识别入库，支持导出文件夹备份</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     <button class="add-bank-bar" id="addApiBar"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-api"/></svg></span><span class="bar-copy"><b>添加 API · AI 解析接口</b><small>配置豆包 / DeepSeek / 千问 / ChatGPT，答错与背题自动生成解析</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     <button class="add-bank-bar" id="updateBar"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span><span class="bar-copy"><b>更新与下载 · 各端地址</b><small>网页版、Windows exe、Android apk 一键打开或下载</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    <button class="add-bank-bar" id="agreementBar"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check-circle"/></svg></span><span class="bar-copy"><b>用户协议与免责声明</b><small>数据仅存本机、内容仅供参考，点击查看完整条款与项目说明</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
   </section>
 
   <!-- 题库导入与管理 -->
@@ -395,6 +396,7 @@
     <button class="add-bank-bar" id="updWebBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="bar-copy"><b>网页在线版 <span class="chip" id="updWebTag" hidden>当前使用</span></b><small>打开在线刷题页面，无需安装，手机与电脑浏览器均可使用</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     <button class="add-bank-bar" id="updWinBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span><span class="bar-copy"><b>Windows 电脑版（.exe） <span class="chip" id="updWinTag" hidden>当前使用</span></b><small>点击下载便携版 exe，下载后直接双击运行，无需安装</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
     <button class="add-bank-bar" id="updApkBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-download"/></svg></span><span class="bar-copy"><b>Android 手机版（.apk） <span class="chip" id="updApkTag" hidden>当前使用</span></b><small>点击下载 apk，下载完成按提示安装即可覆盖升级</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    <button class="add-bank-bar" id="updRepoBtn"><span class="ico-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="bar-copy"><b>GitHub 项目主页</b><small>查看项目介绍、源码、版本更新与用户协议</small></span><svg class="ico arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
   </section>
 
   <!-- 底部滑出答题卡抽屉（所有视图共用） -->
@@ -432,6 +434,21 @@
       <div class="modal-actions">
         <button class="btn" id="updLaterBtn">稍后再说</button>
         <button class="btn primary" id="updNowBtn">立即下载更新</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 用户协议与免责声明弹窗：首次打开自动提示，设置内可随时查看 -->
+  <div class="modal-mask" id="agreementMask" hidden>
+    <div class="modal-card glass agreement-card" role="dialog" aria-modal="true" aria-labelledby="agreementTitle">
+      <h3 id="agreementTitle">用户协议与免责声明</h3>
+      <div id="welcomeIntro" class="agreement-intro" hidden>
+        欢迎使用「刷题练习」：离线可用、三端同源，内置 1670 题，支持 CSV 导入导出、错题本、掌握度报告与可选 AI 解析；所有数据仅保存在本机。项目介绍、源码与更新记录见 GitHub 仓库。<br>请向下滚动阅读完整协议与免责声明。
+      </div>
+      <div id="agreementText" class="agreement-text"></div>
+      <div class="modal-actions">
+        <button class="btn" id="agreementRepoBtn">项目主页</button>
+        <button class="btn primary" id="agreementOkBtn">我已阅读并同意</button>
       </div>
     </div>
   </div>

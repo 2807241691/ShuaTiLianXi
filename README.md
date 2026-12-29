@@ -28,6 +28,7 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 - 网页在线使用：https://2807241691.github.io/ShuaTiLianXi/
 - Windows exe 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Windows-1.0.5.exe
 - Android apk 直链：https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Android-1.0.5.apk
+- 用户协议与免责声明：[USER_AGREEMENT.md](USER_AGREEMENT.md)
 
 ---
 
@@ -98,6 +99,7 @@ Windows 便携 exe ｜ Android 安装包 apk ｜ 网页在线版
 | `index.html` / `styles.css` | 页面结构与液态玻璃样式 |
 | `app.js` | 练习、错题、报告、导入导出、AI 解析与视觉档位逻辑 |
 | `data.js` / `english_bank.js` | 内置题库数据（1670 题） |
-| `README.md` | 使用说明 |
+| `README.md` | 项目介绍与使用说明 |
+| `USER_AGREEMENT.md` | 用户协议与免责声明 |
 
 Windows exe 与 Android apk 通过 GitHub Releases（`v1.0.5`）下载，不放在仓库源码目录中。

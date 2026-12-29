@@ -39,8 +39,40 @@
     web: 'https://2807241691.github.io/ShuaTiLianXi/',
     win: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Windows-1.0.5.exe',
     apk: 'https://github.com/2807241691/ShuaTiLianXi/releases/download/v1.0.5/ShuaTiLianXi-Android-1.0.5.apk',
+    repo: 'https://github.com/2807241691/ShuaTiLianXi',
     latest: 'https://api.github.com/repos/2807241691/ShuaTiLianXi/releases/latest'
   };
+  const LS_AGREEMENT_SEEN = 'quiz_agreement_seen_v1';
+  // 与仓库根目录 USER_AGREEMENT.md 内容一致，内嵌以保证离线可用
+  const AGREEMENT_TEXT = `适用版本：v1.0.5 及后续版本 ｜ 更新日期：2026-12-29
+使用本应用即表示你已阅读并同意本协议；若不同意，请停止使用。
+
+一、服务说明
+1. 本应用为个人学习刷题与考试练习辅助工具，提供内置题库、自由练习、模拟考试、错题本、背题、收藏、掌握度报告、CSV 导入导出与可选 AI 解析等功能。
+2. 本应用与任何学校、考试机构或命题方无关联，不代表官方立场。
+3. 项目源码、版本更新与问题反馈入口：https://github.com/2807241691/ShuaTiLianXi
+
+二、数据与隐私
+1. 导入的题库、错题、收藏、练习记录、断点会话、主题、音效、视觉档位与 API Key 等数据，仅保存在使用者本机的 localStorage 中；本应用不搭建账号体系，不向任何服务器上传上述数据。
+2. 本应用不提供云端同步或备份。因清理浏览器/应用数据、更换设备、重装系统、卸载应用或系统策略清理导致的数据丢失，请自行承担；重要资料请定期通过「设置 → 添加 / 导入题库 → 导出全部题库」备份。
+3. API Key 由使用者自行填写并保存在本机，本应用代码中不含任何硬编码密钥。
+
+三、使用规范
+1. 使用者应遵守所在地区的法律法规，仅将本应用用于合法学习目的。
+2. 自行导入的题库、图片与文字内容，其合法性、准确性与版权由导入者负责。
+3. AI 解析功能需使用者自备第三方接口密钥；调用产生的费用、配额与内容合规由使用者及对应服务商决定。
+
+四、免责声明
+1. 工具性质：本应用仅为练习辅助，不保证任何考试成绩，也不构成报考、备考或答题建议。
+2. 内容准确性：内置及导入的题目、答案、解析（包括 AI 生成的解析）仅供参考，不保证完全准确或与最新考纲一致；请结合教材自行核对，发现错误可通过项目仓库反馈。
+3. 数据保管：本机数据不提供云端备份，丢失风险由使用者自行承担。
+4. 第三方服务：AI 解析依赖使用者自行配置的第三方接口，其可用性、费用、响应速度与生成内容由对应服务商提供，本应用不代为承担相关责任。
+5. 使用环境：因网络中断、设备或系统环境变化、系统栏/安全区差异、第三方服务变更导致的不可用、中断或显示差异，本应用不承担责任。
+6. 责任范围：在适用法律允许的范围内，本应用按「现状」提供，不承担间接、附带或连带损失；本声明不排除法律规定不得免除的责任（如故意或重大过失造成损失等）。
+
+五、协议更新与反馈
+1. 本应用版本更新时可能同步更新本协议，更新后的协议会在仓库中公布；继续使用即视为接受更新内容。
+2. 使用问题、缺陷反馈与建议请提交至 GitHub 仓库 Issues：https://github.com/2807241691/ShuaTiLianXi/issues`;
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
@@ -397,6 +429,23 @@
     $('updateMask').hidden = false;
   }
   function closeUpdateModal() { $('updateMask').hidden = true; }
+  let agreementPendingChecks = false;
+  function showAgreement(firstTime) {
+    $('welcomeIntro').hidden = !firstTime;
+    $('agreementOkBtn').textContent = firstTime ? '我已阅读并同意' : '关闭';
+    $('agreementMask').hidden = false;
+  }
+  function closeAgreement() { $('agreementMask').hidden = true; }
+  function acceptAgreement() {
+    try { localStorage.setItem(LS_AGREEMENT_SEEN, '1'); } catch (e) {}
+    closeAgreement();
+    // 首启协议关闭后再给出断点续答 / 更新提示，避免一次弹出两层
+    if (agreementPendingChecks) {
+      agreementPendingChecks = false;
+      checkResume();
+      autoCheckUpdateOnLaunch();
+    }
+  }
   // 版本检查：10 分钟内复用缓存，避免每次启动都卡在 GitHub API；超时自动放弃，不影响使用
   const LS_RELEASE_CACHE = 'quiz_release_cache_v1';
   function cachedRelease() {
@@ -2432,6 +2481,13 @@
     $('updWebBtn').onclick = () => openExternal(UPDATE_URLS.web);
     $('updWinBtn').onclick = () => openExternal(UPDATE_URLS.win);
     $('updApkBtn').onclick = () => openExternal(UPDATE_URLS.apk);
+    $('updRepoBtn').onclick = () => openExternal(UPDATE_URLS.repo);
+    $('agreementBar').onclick = () => showAgreement(false);
+    $('agreementRepoBtn').onclick = () => openExternal(UPDATE_URLS.repo);
+    $('agreementOkBtn').onclick = acceptAgreement;
+    $('agreementMask').addEventListener('click', e => {
+      if (e.target === $('agreementMask') && $('welcomeIntro').hidden) closeAgreement();
+    });
     $('updCheckBtn').onclick = checkUpdate;
     $('updLaterBtn').onclick = closeUpdateModal;
     $('updNowBtn').onclick = () => {
@@ -2749,6 +2805,15 @@
   syncManualForm();
   fillApiForm();
   renderHome();
-  checkResume();
-  autoCheckUpdateOnLaunch();
+  $('agreementText').textContent = AGREEMENT_TEXT;
+  let needAgreement = false;
+  // 仅首次打开下载安装的 exe / apk 时提示；网页版打开即最新说明，不拦首屏
+  try { needAgreement = currentClient() !== 'web' && !localStorage.getItem(LS_AGREEMENT_SEEN); } catch (e) {}
+  if (needAgreement) {
+    agreementPendingChecks = true;
+    showAgreement(true);
+  } else {
+    checkResume();
+    autoCheckUpdateOnLaunch();
+  }
 })();
